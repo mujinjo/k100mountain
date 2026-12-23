@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>대한민국 100대 명산 룰렛</title>
-<meta name="claude:search" content="산림청, 블랙야크, 한국의산하, 월간 산의 100대 명산을 합친 149개 산 중 하나를 뽑는 룰렛. 해 모양 원판을 돌리면 능선 위 정상석에 산 이름이 새겨진다. 목록과 지역을 고르고, 다녀온 산을 뺄 수 있다. 등산지 추천, 랜덤 산 뽑기, mountain picker wheel.">
+<meta name="claude:search" content="산림청과 블랙야크의 100대 명산을 합친 121개 산 중 하나를 뽑는 룰렛. 해 모양 원판을 돌리면 능선 위 정상석에 산 이름과 높이가 새겨진다. 목록과 지역을 고르고, 다녀온 산을 뺄 수 있다. 등산지 추천, 랜덤 산 뽑기, mountain picker wheel.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Song+Myung&display=swap">
 <style>
 :root{color-scheme:light dark;
 --sky1:light-dark(#f58f6c,#131a3a);--sky2:light-dark(#ffe0a3,#5a4a7c);--skyink:light-dark(#3a1420,#fdf0dc);
 --r1:light-dark(#d98a7e,#46406f);--r2:light-dark(#96607a,#2d2f58);--r3:light-dark(#4b4a68,#1c2546);
 --bg:light-dark(#123a3c,#0b1f26);--ink:#f6efdf;--soft:#b9cdc4;--line:#ffffff2e;--red:#d92b3a;
---g0:light-dark(#fff3c4,#fbf3d9);--g1:light-dark(#ffc53d,#e3c98f);--g2:light-dark(#f0603a,#b98fb5);--g3:light-dark(#b3334f,#7f86c9)}
+--g0:light-dark(#fff3c4,#fbf3d9);--g1:light-dark(#ee6a35,#8f8fd0)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all}
@@ -25,12 +25,13 @@ h1{font-size:clamp(32px,5.4vw,46px)}
 header p{margin:6px 0 0}
 #wheel{position:absolute;top:128px;left:calc(50% - var(--d)/2);width:var(--d);height:var(--d);border-radius:50%;will-change:transform}
 #wheel path,#wheel circle{stroke:var(--sky1);stroke-width:.35}
-.g0{fill:var(--g0)}.g1{fill:var(--g1)}.g2{fill:var(--g2)}.g3{fill:var(--g3)}.odd{fill-opacity:.78}
+.g0{fill:var(--g0)}.g1{fill:var(--g1)}.odd{fill-opacity:.78}
 .pin{position:absolute;top:112px;left:calc(50% - 15px);width:30px;height:38px;z-index:2;filter:none}
 .ridge{position:absolute;left:0;bottom:0;width:100%;height:58%}
 .stone{position:absolute;bottom:176px;left:calc(50% - 86px);width:172px;height:296px}
 .stone svg{position:absolute;inset:0;width:100%;height:100%}
-#name{position:absolute;inset:18px 0 40px;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;text-orientation:upright;font-family:"Song Myung",serif;color:#231f20;line-height:1;letter-spacing:.06em;white-space:nowrap}
+#height{position:absolute;left:0;right:6px;bottom:34px;text-align:center;color:#231f20;font:20px/1 "Song Myung",serif}
+#name{position:absolute;inset:14px 0 62px;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;text-orientation:upright;font-family:"Song Myung",serif;color:#231f20;line-height:1;letter-spacing:.06em;white-space:nowrap}
 .ground{position:absolute;left:0;right:0;bottom:0;height:196px}
 .panel{position:absolute;left:0;right:0;bottom:22px;text-align:center;padding:0 16px}
 #info{margin:0 0 12px;min-height:26px}
@@ -64,7 +65,7 @@ footer{color:var(--soft);font-size:14px}
 </head>
 <body>
 <section class="stage">
-  <header><h1>대한민국 100대 명산 룰렛</h1><p>네 곳의 100대 명산을 합친 149개 산</p></header>
+  <header><h1>대한민국 100대 명산 룰렛</h1><p>산림청과 블랙야크 명산을 합친 121개 산</p></header>
   <svg id="wheel" viewBox="-100 -100 200 200" aria-hidden="true"></svg>
   <svg class="pin" viewBox="0 0 30 38" aria-hidden="true"><path d="M15 38 1 8Q15-6 29 8Z" fill="#d92b3a"/><path d="M15 38 15 1Q24 1 29 8Z" fill="#a81c2c"/></svg>
   <svg class="ridge" viewBox="0 0 1200 500" preserveAspectRatio="none" aria-hidden="true">
@@ -78,6 +79,7 @@ footer{color:var(--soft);font-size:14px}
       <g clip-path="url(#c)"><path fill="url(#s)" d="M0 0H172V296H0Z"/><path fill="#9f958f" d="M128 0C150 70 134 150 146 296H172V0Z"/><path fill="#fffaf0" d="M22 62C32 22 66 4 100 8C70 16 44 36 36 74C28 140 26 220 32 296H10C0 200 10 110 22 62Z"/><path fill="none" stroke="#8e8580" stroke-width="1.5" d="M120 14l8 26-6 18M34 250l14-16 4-20"/></g>
     </svg>
     <div id="name" aria-hidden="true">명산</div>
+    <div id="height" aria-hidden="true"></div>
   </div>
   <svg class="ground" viewBox="0 0 1200 196" preserveAspectRatio="none" aria-hidden="true"><path fill="var(--bg)" d="M0 60C180 50 340 4 600 4S1040 50 1200 66V196H0Z"/></svg>
   <div class="panel"><p id="info">이번 산행은 어디로 갈까요?</p><button id="spin" type="button">룰렛 돌리기</button></div>
@@ -94,46 +96,41 @@ footer{color:var(--soft);font-size:14px}
     <div class="row"><label class="sr" for="q">산 이름 검색</label><input id="q" type="search" placeholder="산 이름 검색" autocomplete="off"><button class="text" id="restore" type="button" hidden></button></div>
     <ul id="list"></ul>
   </section>
-  <footer>산림청 외 세 목록은 앞선 목록에 없던 산만 셉니다. 각 기관의 목록은 시기에 따라 바뀔 수 있습니다.</footer>
+  <footer>블랙야크 +21은 산림청 목록에 없는 산만 센 수입니다. 높이는 소수점 아래를 반올림했고, 자료에 따라 몇 m씩 다를 수 있습니다.</footer>
 </main>
 <script>
 {
-    // 4개 기관 100대 명산 목록의 합집합 (중복 제외 149개)
-    // 각 산은 아래 순서로 처음 등장하는 그룹에 한 번만 넣는다. 형식: "산 이름|지역"
+    // 산림청·블랙야크 100대 명산 목록의 합집합 (중복 제외 121개)
+    // 각 산은 아래 순서로 처음 등장하는 그룹에 한 번만 넣는다. 형식: "산 이름|지역|높이(m)"
     const groups = [
       { id: "forest", label: "산림청", mountains: [
-        "가리산|강원","가리왕산|강원","가야산|경남·경북","가지산|울산·경남·경북","감악산(파주)|경기","강천산|전북·전남","계룡산|충남·대전","계방산|강원","공작산|강원","관악산|서울·경기",
-        "구병산|충북·경북","금산(남해)|경남","금수산|충북","금오산|경북","금정산|부산·경남","깃대봉(홍도)|전남","남산(경주)|경북","내연산|경북","내장산|전북·전남","대둔산|충남·전북",
-        "대암산|강원","대야산|충북·경북","덕숭산(수덕산)|충남","덕유산|전북·경남","덕항산|강원","도락산|충북","도봉산|서울·경기","두륜산|전남","두타산|강원","마니산|인천",
-        "마이산|전북","명성산|경기·강원","명지산|경기","모악산|전북","무등산|광주·전남","무학산|경남","미륵산(통영)|경남","민주지산|충북·전북·경북","방장산|전북·전남","방태산|강원",
-        "백덕산|강원","백암산(장성)|전남·전북","백운산(광양)|전남","백운산(정선)|강원","백운산(포천)|경기·강원","변산|전북","북한산|서울·경기","비슬산|대구·경북","삼악산|강원","서대산|충남",
-        "선운산|전북","설악산|강원","성인봉(울릉도)|경북","소백산|충북·경북","소요산|경기","속리산|충북·경북","신불산|울산","연화산|경남","오대산|강원","오봉산|강원",
-        "용문산|경기","용화산|강원","운문산|경남·경북","운악산|경기","운장산|전북","월악산|충북","월출산|전남","유명산|경기","응봉산|강원·경북","장안산|전북",
-        "재약산|경남·울산","적상산|전북","점봉산|강원","조계산|전남","주왕산|경북","주흘산|경북","지리산|전북·전남·경남","지리산(사량도)|경남","천관산|전남","천마산|경기",
-        "천성산|경남","천태산|충북·충남","청량산|경북","추월산|전남·전북","축령산(남양주)|경기","치악산|강원","칠갑산|충남","태백산|강원·경북","태화산|강원·충북","팔공산|대구·경북",
-        "팔봉산|강원","팔영산|전남","한라산|제주","화악산|경기·강원","화왕산|경남","황매산|경남","황석산|경남","황악산|경북·충북","황장산|경북","희양산|경북·충북"
+        "가리산|강원|1050.9","가리왕산|강원|1561.9","가야산|경남·경북|1432.6","가지산|울산·경남·경북|1240.9","감악산(파주)|경기|674.9","강천산|전북·전남|583.7","계룡산|충남·대전|846.5","계방산|강원|1579.1","공작산|강원|887.4","관악산|서울·경기|632.2",
+        "구병산|충북·경북|876.3","금산(남해)|경남|704.9","금수산|충북|1015.8","금오산|경북|976.5","금정산|부산·경남|800.8","깃대봉(홍도)|전남|360.7","남산(경주)|경북|495.1","내연산|경북|711.3","내장산|전북·전남|763.5","대둔산|충남·전북|878.9",
+        "대암산|강원|1312.6","대야산|충북·경북|931","덕숭산(수덕산)|충남|495.2","덕유산|전북·경남|1614.2","덕항산|강원|1072.9","도락산|충북|965.3","도봉산|서울·경기|740.2","두륜산|전남|700","두타산|강원|1357","마니산|인천|472.1",
+        "마이산|전북|687.4","명성산|경기·강원|922","명지산|경기|1252.3","모악산|전북|795.2","무등산|광주·전남|1186.8","무학산|경남|761.4","미륵산(통영)|경남|458.4","민주지산|충북·전북·경북|1241.7","방장산|전북·전남|733.6","방태산|강원|1445.7",
+        "백덕산|강원|1350.1","백암산(장성)|전남·전북|741.2","백운산(광양)|전남|1222.2","백운산(정선)|강원|883.5","백운산(포천)|경기·강원|903","변산|전북|459","북한산|서울·경기|835.6","비슬산|대구·경북|1083.4","삼악산|강원|655.8","서대산|충남|904.1",
+        "선운산|전북|334.7","설악산|강원|1708.1","성인봉(울릉도)|경북|986.5","소백산|충북·경북|1439.7","소요산|경기|587.5","속리산|충북·경북|1058.4","신불산|울산|1159.3","연화산|경남|524","오대산|강원|1565.4","오봉산|강원|777.9",
+        "용문산|경기|1157.1","용화산|강원|877.8","운문산|경남·경북|1195.1","운악산|경기|934.7","운장산|전북|1125.8","월악산|충북|1095.3","월출산|전남|810.7","유명산|경기|864","응봉산|강원·경북|999.7","장안산|전북|1237.4",
+        "재약산|경남·울산|1119.1","적상산|전북|1030.6","점봉산|강원|1426","조계산|전남|887.3","주왕산|경북|722.1","주흘산|경북|1108.4","지리산|전북·전남·경남|1915.4","지리산(사량도)|경남|399.3","천관산|전남|724.3","천마산|경기|810.3",
+        "천성산|경남|920.2","천태산|충북·충남|715.2","청량산|경북|869.7","추월산|전남·전북|731.2","축령산(남양주)|경기|887.1","치악산|강원|1282","칠갑산|충남|559.7","태백산|강원·경북|1566.7","태화산|강원·충북|1027.5","팔공산|대구·경북|1192.3",
+        "팔봉산|강원|328.2","팔영산|전남|606.9","한라산|제주|1947.3","화악산|경기·강원|1468.3","화왕산|경남|757.7","황매산|경남|1113.1","황석산|경남|1192.5","황악산|경북·충북|1111.4","황장산|경북|1078.9","희양산|경북·충북|996.4"
       ] },
       { id: "blackyak", label: "블랙야크", mountains: [
-        "가야산(예산·서산)|충남","감악산(원주)|강원·충북","광덕산|충남","구봉산(진안)|전북","노인봉|강원","달마산|전남","덕룡산|전남","동악산|전남","바래봉|전북","반야봉|전북·전남",
-        "불갑산|전남","수락산|서울·경기","연인산|경기","오서산|충남","용봉산|충남","조령산|충북·경북","청계산|서울·경기","청화산|충북·경북","축령산(장성)|전남","칠보산(괴산)|충북","함백산|강원"
-      ] },
-      { id: "sanha", label: "한국의산하", mountains: [
-        "검단산|경기","광교산|경기","남덕유산|전북·경남","남산제일봉|경남","남한산|경기","민둥산|강원","불암산|서울·경기","선자령|강원","수리산|경기"
-      ] },
-      { id: "san", label: "월간 산", mountains: [
-        "계룡산(거제)|경남","고려산|인천","금대봉|강원","마대산|강원","만행산|전북","문수산(봉화)|경북","문암산(석화산)|강원","백운산(장수·함양)|전북·경남","병풍산|전남","서리산|경기",
-        "신무산|전북","영취산(여수)|전남","일월산|경북","제암산|전남","진악산|충남","천상데미|전북","천주산|경남","천황산|경남·울산","토함산|경북"
+        "가야산(예산·서산)|충남|678","감악산(원주)|강원·충북|945","광덕산|충남|699","구봉산(진안)|전북|1002","노인봉|강원|1338","달마산|전남|489","덕룡산|전남|432.9","동악산|전남|735","바래봉|전북|1165","반야봉|전북·전남|1732",
+        "불갑산|전남|516","수락산|서울·경기|637","연인산|경기|1068","오서산|충남|791","용봉산|충남|381","조령산|충북·경북|1026","청계산|서울·경기|618","청화산|충북·경북|970","축령산(장성)|전남|621","칠보산(괴산)|충북|778","함백산|강원|1573"
       ] }
     ];
     const all = groups.flatMap((group, g) => group.mountains.map((entry) => {
-      const [full, region] = entry.split("|");
+      const [full, region, height] = entry.split("|");
       const [, name, note = ""] = full.match(/^([^(]+)(?:\((.+)\))?$/);
-      return { full, name, note, region, g };
+      return { full, name, note, region, g, height: `${Math.round(height).toLocaleString("ko")}m` };
     }));
     const $ = (id) => document.getElementById(id);
     const KEY = "k100mountain";
     let state = { off: [], region: "", out: [], hist: [], q: "" };
     try { state = { ...state, ...JSON.parse(localStorage.getItem(KEY)) }; } catch {}
+    state.out = state.out.filter((n) => all.some((m) => m.full === n));
+    state.off = state.off.filter((id) => groups.some((group) => group.id === id));
     const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
 
     let pool = [], angle = 0, spinning = false;
@@ -151,11 +148,12 @@ footer{color:var(--soft);font-size:14px}
     function underPin() {
       return pool[Math.floor((((-angle % 360) + 360) % 360) / (360 / pool.length)) % pool.length];
     }
-    function carve(name) {
+    function carve({ name, height }) {
       const el = $("name");
+      $("height").textContent = height;
       if (el.textContent === name) return;
       el.textContent = name;
-      el.style.fontSize = `${{ 2: 82, 3: 68, 4: 54 }[name.length] || 43}px`;
+      el.style.fontSize = `${{ 2: 80, 3: 64, 4: 50 }[name.length] || 40}px`;
     }
 
     function render() {
@@ -165,7 +163,7 @@ footer{color:var(--soft);font-size:14px}
       $("spin").disabled = !pool.length;
       $("count").textContent = `추첨 대상 ${pool.length}개`;
       const hits = scope.filter((m) => m.full.includes(state.q.trim()));
-      $("list").innerHTML = hits.map((m) => `<li><button type="button" data-n="${m.full}" aria-pressed="${state.out.includes(m.full)}" style="--c:var(--g${m.g})"><i></i><span><b>${m.full}</b><small>${m.region}</small></span></button></li>`).join("")
+      $("list").innerHTML = hits.map((m) => `<li><button type="button" data-n="${m.full}" aria-pressed="${state.out.includes(m.full)}" style="--c:var(--g${m.g})"><i></i><span><b>${m.full}</b><small>${m.height} · ${m.region}</small></span></button></li>`).join("")
         || "<li>조건에 맞는 산이 없습니다.</li>";
       $("restore").hidden = !state.out.length;
       $("restore").textContent = `뺀 산 ${state.out.length}개 되돌리기`;
@@ -183,14 +181,14 @@ footer{color:var(--soft);font-size:14px}
     }
 
     function finish(m) {
-      carve(m.name);
+      carve(m);
       const link = document.createElement("a");
       link.href = `https://map.naver.com/p/search/${encodeURIComponent(`${m.note} ${m.name}`.trim())}`;
       link.target = "_blank";
       link.rel = "noopener";
       link.textContent = "지도에서 보기";
-      $("info").replaceChildren(`${m.full} · ${m.region}`, link);
-      $("live").textContent = `${m.full}, ${m.region}`;
+      $("info").replaceChildren(`${m.full} · ${m.height} · ${m.region}`, link);
+      $("live").textContent = `${m.full}, 높이 ${m.height}, ${m.region}`;
       state.hist = [m.full, ...state.hist].slice(0, 20);
       save();
       renderHistory();
@@ -210,7 +208,7 @@ footer{color:var(--soft);font-size:14px}
       const tick = (now) => {
         const t = time ? Math.min(1, Math.max(0, now - start) / time) : 1;
         setAngle(from + (to - from) * (1 - (1 - t) ** 4));
-        if (t < 1) { carve(underPin().name); requestAnimationFrame(tick); }
+        if (t < 1) { carve(underPin()); requestAnimationFrame(tick); }
         else finish(pool[i]);
       };
       requestAnimationFrame(tick);
