@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>대한민국 100대 명산 룰렛</title>
-<meta name="claude:search" content="산림청과 블랙야크의 100대 명산을 합친 121개 산 중 하나를 뽑는 룰렛. 해 모양 원판을 돌리면 능선 위 정상석에 산 이름과 높이가 새겨진다. 목록과 지역을 고르고, 다녀온 산을 뺄 수 있다. 등산지 추천, 랜덤 산 뽑기, mountain picker wheel.">
+<meta name="claude:search" content="산림청과 블랙야크의 100대 명산을 합친 121개 산 중 하나를 뽑는 룰렛. 해 모양 원판을 돌리면 능선 위 정상석에 산 이름과 높이가 새겨진다. 원판 색은 산 높이 구간이며, 높이와 목록, 지역을 고르고 다녀온 산을 뺄 수 있다. 등산지 추천, 랜덤 산 뽑기, mountain picker wheel.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Song+Myung&display=swap">
 <style>
 :root{color-scheme:light dark;
 --sky1:light-dark(#f58f6c,#131a3a);--sky2:light-dark(#ffe0a3,#5a4a7c);--skyink:light-dark(#3a1420,#fdf0dc);
 --r1:light-dark(#d98a7e,#46406f);--r2:light-dark(#96607a,#2d2f58);--r3:light-dark(#4b4a68,#1c2546);
 --bg:light-dark(#123a3c,#0b1f26);--ink:#f6efdf;--soft:#b9cdc4;--line:#ffffff2e;--red:#d92b3a;
---g0:light-dark(#fff3c4,#fbf3d9);--g1:light-dark(#ee6a35,#8f8fd0)}
+--h0:light-dark(#6f9f58,#5f8f6a);--h1:light-dark(#ffe58a,#ecd99a);--h2:light-dark(#f0803c,#d98a5c);--h3:light-dark(#a8233f,#b8486a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all}
@@ -25,7 +25,7 @@ h1{font-size:clamp(32px,5.4vw,46px)}
 header p{margin:6px 0 0}
 #wheel{position:absolute;top:128px;left:calc(50% - var(--d)/2);width:var(--d);height:var(--d);border-radius:50%;will-change:transform}
 #wheel path,#wheel circle{stroke:var(--sky1);stroke-width:.35}
-.g0{fill:var(--g0)}.g1{fill:var(--g1)}.odd{fill-opacity:.78}
+.h0{fill:var(--h0)}.h1{fill:var(--h1)}.h2{fill:var(--h2)}.h3{fill:var(--h3)}.odd{fill-opacity:.78}
 .pin{position:absolute;top:112px;left:calc(50% - 15px);width:30px;height:38px;z-index:2;filter:none}
 .ridge{position:absolute;left:0;bottom:0;width:100%;height:58%}
 .stone{position:absolute;bottom:176px;left:calc(50% - 86px);width:172px;height:296px}
@@ -87,7 +87,9 @@ footer{color:var(--soft);font-size:14px}
 </section>
 <main>
   <section><h2>뽑을 범위</h2>
-    <div class="row"><span class="row" id="groups"></span>
+    <p class="soft">원판의 색은 산 높이입니다. 색을 끄면 그 높이의 산은 빠집니다.</p>
+    <div class="row" id="bands"></div>
+    <div class="row" style="margin-top:10px"><span class="row" id="groups"></span>
     <label class="sr" for="region">지역</label><select id="region"><option value="">전국</option></select></div>
   </section>
   <section><h2>최근 뽑은 산</h2><ul id="hist"></ul><p class="soft" id="none">아직 뽑은 산이 없습니다.</p><button class="text" id="clear" type="button" hidden>기록 지우기</button></section>
@@ -120,29 +122,38 @@ footer{color:var(--soft);font-size:14px}
         "불갑산|전남|516","수락산|서울·경기|637","연인산|경기|1068","오서산|충남|791","용봉산|충남|381","조령산|충북·경북|1026","청계산|서울·경기|618","청화산|충북·경북|970","축령산(장성)|전남|621","칠보산(괴산)|충북|778","함백산|강원|1573"
       ] }
     ];
+    // 원판 색 = 높이 구간 (min 이상, 다음 구간 min 미만)
+    const bands = [
+      { id: "h0", min: 0, label: "500m 미만" },
+      { id: "h1", min: 500, label: "500~999m" },
+      { id: "h2", min: 1000, label: "1,000~1,499m" },
+      { id: "h3", min: 1500, label: "1,500m 이상" }
+    ];
     const all = groups.flatMap((group, g) => group.mountains.map((entry) => {
       const [full, region, height] = entry.split("|");
       const [, name, note = ""] = full.match(/^([^(]+)(?:\((.+)\))?$/);
-      return { full, name, note, region, g, height: `${Math.round(height).toLocaleString("ko")}m` };
+      const meters = Math.round(height);
+      const band = bands.findLast((b) => meters >= b.min).id;
+      return { full, name, note, region, g, meters, band, height: `${meters.toLocaleString("ko")}m` };
     }));
     const $ = (id) => document.getElementById(id);
     const KEY = "k100mountain";
-    let state = { off: [], region: "", out: [], hist: [], q: "" };
+    let state = { off: [], offBands: [], region: "", out: [], hist: [], q: "" };
     try { state = { ...state, ...JSON.parse(localStorage.getItem(KEY)) }; } catch {}
     state.out = state.out.filter((n) => all.some((m) => m.full === n));
     state.off = state.off.filter((id) => groups.some((group) => group.id === id));
     const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
 
     let pool = [], angle = 0, spinning = false;
-    const inScope = (m) => !state.off.includes(groups[m.g].id) && (!state.region || m.region.split("·").includes(state.region));
+    const inScope = (m) => !state.offBands.includes(m.band) && !state.off.includes(groups[m.g].id) && (!state.region || m.region.split("·").includes(state.region));
 
     // 원판의 칸 수 = 현재 추첨 대상 수. 12시 방향 핀이 가리키는 산이 결과다.
     function drawWheel() {
       const n = pool.length, step = 2 * Math.PI / n;
       const at = (a) => `${(99 * Math.sin(a)).toFixed(2)} ${(-99 * Math.cos(a)).toFixed(2)}`;
       $("wheel").innerHTML = n < 2
-        ? `<circle r="99" class="g${n ? pool[0].g : 0}"/>`
-        : pool.map((m, i) => `<path class="g${m.g}${i % 2 ? " odd" : ""}" d="M0 0L${at(i * step)}A99 99 0 0 1 ${at((i + 1) * step)}Z"/>`).join("");
+        ? `<circle r="99" class="${n ? pool[0].band : "h0"}"/>`
+        : pool.map((m, i) => `<path class="${m.band}${i % 2 ? " odd" : ""}" d="M0 0L${at(i * step)}A99 99 0 0 1 ${at((i + 1) * step)}Z"/>`).join("");
     }
     function setAngle(a) { angle = a; $("wheel").style.transform = `rotate(${a}deg)`; }
     function underPin() {
@@ -158,12 +169,12 @@ footer{color:var(--soft);font-size:14px}
 
     function render() {
       const scope = all.filter(inScope);
-      pool = scope.filter((m) => !state.out.includes(m.full));
+      pool = scope.filter((m) => !state.out.includes(m.full)).sort((a, b) => a.meters - b.meters);
       drawWheel();
       $("spin").disabled = !pool.length;
       $("count").textContent = `추첨 대상 ${pool.length}개`;
       const hits = scope.filter((m) => m.full.includes(state.q.trim()));
-      $("list").innerHTML = hits.map((m) => `<li><button type="button" data-n="${m.full}" aria-pressed="${state.out.includes(m.full)}" style="--c:var(--g${m.g})"><i></i><span><b>${m.full}</b><small>${m.height} · ${m.region}</small></span></button></li>`).join("")
+      $("list").innerHTML = hits.map((m) => `<li><button type="button" data-n="${m.full}" aria-pressed="${state.out.includes(m.full)}" style="--c:var(--${m.band})"><i></i><span><b>${m.full}</b><small>${m.height} · ${m.region}</small></span></button></li>`).join("")
         || "<li>조건에 맞는 산이 없습니다.</li>";
       $("restore").hidden = !state.out.length;
       $("restore").textContent = `뺀 산 ${state.out.length}개 되돌리기`;
@@ -214,7 +225,8 @@ footer{color:var(--soft);font-size:14px}
       requestAnimationFrame(tick);
     }
 
-    $("groups").innerHTML = groups.map((group, g) => `<label class="chip" style="--c:var(--g${g})"><input type="checkbox" id="g-${group.id}"${state.off.includes(group.id) ? "" : " checked"}>${group.label} ${g ? "+" : ""}${group.mountains.length}</label>`).join("");
+    $("groups").innerHTML = groups.map((group, g) => `<label class="chip" style="--c:var(--ink)"><input type="checkbox" id="g-${group.id}"${state.off.includes(group.id) ? "" : " checked"}>${group.label} ${g ? "+" : ""}${group.mountains.length}</label>`).join("");
+    $("bands").innerHTML = bands.map((b) => `<label class="chip" style="--c:var(--${b.id})"><input type="checkbox" id="${b.id}"${state.offBands.includes(b.id) ? "" : " checked"}>${b.label} (${all.filter((m) => m.band === b.id).length})</label>`).join("");
     $("region").innerHTML += [...new Set(all.flatMap((m) => m.region.split("·")))].sort((a, b) => a.localeCompare(b, "ko")).map((r) => `<option>${r}</option>`).join("");
     $("region").value = state.region;
     $("q").value = state.q;
@@ -222,6 +234,7 @@ footer{color:var(--soft);font-size:14px}
 
     const update = () => { save(); render(); };
     $("groups").addEventListener("change", () => { state.off = groups.filter((g) => !$(`g-${g.id}`).checked).map((g) => g.id); update(); });
+    $("bands").addEventListener("change", () => { state.offBands = bands.filter((b) => !$(b.id).checked).map((b) => b.id); update(); });
     $("region").addEventListener("change", (e) => { state.region = e.target.value; update(); });
     $("q").addEventListener("input", (e) => { state.q = e.target.value; update(); });
     $("list").addEventListener("click", (e) => {
