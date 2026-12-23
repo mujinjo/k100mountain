@@ -147,6 +147,14 @@ footer{color:var(--soft);font-size:14px}
     let pool = [], angle = 0, spinning = false;
     const inScope = (m) => !state.offBands.includes(m.band) && !state.off.includes(groups[m.g].id) && (!state.region || m.region.split("·").includes(state.region));
 
+    function shuffle(list) {
+      for (let i = list.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [list[i], list[j]] = [list[j], list[i]];
+      }
+      return list;
+    }
+
     // 원판의 칸 수 = 현재 추첨 대상 수. 12시 방향 핀이 가리키는 산이 결과다.
     function drawWheel() {
       const n = pool.length, step = 2 * Math.PI / n;
@@ -169,7 +177,7 @@ footer{color:var(--soft);font-size:14px}
 
     function render() {
       const scope = all.filter(inScope);
-      pool = scope.filter((m) => !state.out.includes(m.full)).sort((a, b) => a.meters - b.meters);
+      pool = shuffle(scope.filter((m) => !state.out.includes(m.full)));
       drawWheel();
       $("spin").disabled = !pool.length;
       $("count").textContent = `추첨 대상 ${pool.length}개`;
@@ -208,6 +216,8 @@ footer{color:var(--soft);font-size:14px}
     }
     function spin() {
       if (spinning || !pool.length) return;
+      shuffle(pool);
+      drawWheel();
       const i = Math.floor(Math.random() * pool.length);
       const from = angle % 360;
       const goal = -(i + 0.5) * 360 / pool.length;
