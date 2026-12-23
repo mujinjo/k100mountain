@@ -77,6 +77,7 @@
       border: 4px solid #4f46e5;
       background: radial-gradient(circle at 30% 20%, #ffffff, #e5edff);
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
@@ -97,8 +98,31 @@
     .current-name {
       font-size: 1.4rem;
       font-weight: 800;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.04em;
+      word-break: keep-all;
       color: #111827;
+    }
+
+    .current-meta {
+      margin-top: 6px;
+      font-size: 0.8rem;
+      color: #6b7280;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      margin-top: 12px;
+      font-size: 0.85rem;
+      color: #374151;
+    }
+
+    .filters label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
     }
 
     .spin-button {
@@ -271,16 +295,19 @@
   <div class="app">
     <header class="header">
       <div class="title">대한민국 100대 명산 룰렛</div>
-      <div class="subtitle">산림청 선정 100대 명산 중 하나를 무작위로 골라줍니다.</div>
+      <div class="subtitle">산림청·블랙야크·한국의산하·월간 산 100대 명산을 합친 149개 산 중 하나를 무작위로 골라줍니다.</div>
     </header>
+
+    <div id="filters" class="filters" role="group" aria-label="포함할 목록"></div>
 
     <main class="roulette-card">
       <section class="current">
         <div class="current-label">이번에 뽑힌 산</div>
         <div id="display" class="current-display">
           <div id="currentName" class="current-name">Spin을 눌러 시작하세요</div>
+          <div id="currentMeta" class="current-meta"></div>
         </div>
-        <button id="spinButton" class="spin-button" onclick="spinRoulette()">
+        <button id="spinButton" class="spin-button">
           Spin
         </button>
       </section>
@@ -293,7 +320,7 @@
 
         <div class="list-container">
           <div class="list-header-row">
-            <div class="side-title">산림청 100대 명산 목록</div>
+            <div class="side-title">통합 명산 목록</div>
             <div id="mountainCount" class="mountain-count"></div>
           </div>
           <ul id="mountainList" class="mountain-list"></ul>
@@ -302,27 +329,51 @@
     </main>
 
     <footer class="footer">
-      산림청 선정 100대 명산 목록(2002년 기준)을 바탕으로 구성되었습니다.
+      4개 기관의 100대 명산 목록을 합치고 중복을 제외했습니다. 기관별 목록은 시기에 따라 바뀔 수 있습니다.
     </footer>
   </div>
 
   <script>
-    const mountains = [
-      "관악산","도봉산","북한산","금정산","비슬산","마니산","무등산","계룡산","신불산","가지산",
-      "명지산","화악산","유명산","운악산","축령산","천마산","소요산","용문산","백운산(포천·화천)","감악산","명성산",
-      "대암산","두타산","덕항산","응봉산","점봉산","백덕산","태화산","백운산(정선·평창)","치악산","방태산",
-      "설악산","가리왕산","오봉산","삼악산","가리산","태백산","오대산","공작산","팔봉산","계방산","용화산",
-      "도락산","민주지산","천태산","금수산","월악산",
-      "서대산","대둔산","덕숭산","칠갑산",
-      "선운산","모악산","지리산(본지맥)","적상산","덕유산","변산","강천산","백암산","장안산","내장산","마이산","운장산",
-      "팔영산","백운산(광양)","추월산","조계산","월출산","방장산","천관산","두륜산","깃대봉",
-      "남산(경주 남산)","금오산","황악산","희양산","주흘산","대야산","황장산","청량산","속리산","구병산",
-      "내연산","소백산","성인봉","운문산","주왕산","팔공산",
-      "금산(남해금산)","무학산","재약산","천성산","연화산","화왕산","지리산(사량도)","미륵산(통영)","황석산","황매산","가야산",
-      "한라산"
+    // 4개 기관 100대 명산 목록의 합집합 (중복 제외 149개)
+    // 각 산은 아래 순서로 처음 등장하는 그룹에 한 번만 넣는다. 형식: "산 이름|지역"
+    const groups = [
+      { id: "forest", label: "산림청", mountains: [
+        "가리산|강원","가리왕산|강원","가야산|경남·경북","가지산|울산·경남·경북","감악산(파주)|경기","강천산|전북·전남","계룡산|충남·대전","계방산|강원","공작산|강원","관악산|서울·경기",
+        "구병산|충북·경북","금산(남해)|경남","금수산|충북","금오산|경북","금정산|부산·경남","깃대봉(홍도)|전남","남산(경주)|경북","내연산|경북","내장산|전북·전남","대둔산|충남·전북",
+        "대암산|강원","대야산|충북·경북","덕숭산(수덕산)|충남","덕유산|전북·경남","덕항산|강원","도락산|충북","도봉산|서울·경기","두륜산|전남","두타산|강원","마니산|인천",
+        "마이산|전북","명성산|경기·강원","명지산|경기","모악산|전북","무등산|광주·전남","무학산|경남","미륵산(통영)|경남","민주지산|충북·전북·경북","방장산|전북·전남","방태산|강원",
+        "백덕산|강원","백암산(장성)|전남·전북","백운산(광양)|전남","백운산(정선)|강원","백운산(포천)|경기·강원","변산|전북","북한산|서울·경기","비슬산|대구·경북","삼악산|강원","서대산|충남",
+        "선운산|전북","설악산|강원","성인봉(울릉도)|경북","소백산|충북·경북","소요산|경기","속리산|충북·경북","신불산|울산","연화산|경남","오대산|강원","오봉산|강원",
+        "용문산|경기","용화산|강원","운문산|경남·경북","운악산|경기","운장산|전북","월악산|충북","월출산|전남","유명산|경기","응봉산|강원·경북","장안산|전북",
+        "재약산|경남·울산","적상산|전북","점봉산|강원","조계산|전남","주왕산|경북","주흘산|경북","지리산|전북·전남·경남","지리산(사량도)|경남","천관산|전남","천마산|경기",
+        "천성산|경남","천태산|충북·충남","청량산|경북","추월산|전남·전북","축령산(남양주)|경기","치악산|강원","칠갑산|충남","태백산|강원·경북","태화산|강원·충북","팔공산|대구·경북",
+        "팔봉산|강원","팔영산|전남","한라산|제주","화악산|경기·강원","화왕산|경남","황매산|경남","황석산|경남","황악산|경북·충북","황장산|경북","희양산|경북·충북"
+      ] },
+      { id: "blackyak", label: "블랙야크", mountains: [
+        "가야산(예산·서산)|충남","감악산(원주)|강원·충북","광덕산|충남","구봉산(진안)|전북","노인봉|강원","달마산|전남","덕룡산|전남","동악산|전남","바래봉|전북","반야봉|전북·전남",
+        "불갑산|전남","수락산|서울·경기","연인산|경기","오서산|충남","용봉산|충남","조령산|충북·경북","청계산|서울·경기","청화산|충북·경북","축령산(장성)|전남","칠보산(괴산)|충북","함백산|강원"
+      ] },
+      { id: "sanha", label: "한국의산하", mountains: [
+        "검단산|경기","광교산|경기","남덕유산|전북·경남","남산제일봉|경남","남한산|경기","민둥산|강원","불암산|서울·경기","선자령|강원","수리산|경기"
+      ] },
+      { id: "san", label: "월간 산", mountains: [
+        "계룡산(거제)|경남","고려산|인천","금대봉|강원","마대산|강원","만행산|전북","문수산(봉화)|경북","문암산(석화산)|강원","백운산(장수·함양)|전북·경남","병풍산|전남","서리산|경기",
+        "신무산|전북","영취산(여수)|전남","일월산|경북","제암산|전남","진악산|충남","천상데미|전북","천주산|경남","천황산|경남·울산","토함산|경북"
+      ] }
     ];
 
+    const allMountains = groups.flatMap((group) =>
+      group.mountains.map((entry) => {
+        const [name, region] = entry.split("|");
+        return { name, region, group };
+      })
+    );
+    const enabledGroups = new Set(groups.map((group) => group.id));
+    let mountains = allMountains;
+
     const display = document.getElementById("display");
+    const currentMetaEl = document.getElementById("currentMeta");
+    const filters = document.getElementById("filters");
     const currentNameEl = document.getElementById("currentName");
     const spinButton = document.getElementById("spinButton");
     const historyList = document.getElementById("historyList");
@@ -333,11 +384,41 @@
       if (!mountainCount || !mountainList) return;
       mountainCount.textContent = `총 ${mountains.length}개 산`;
       mountainList.innerHTML = "";
-      mountains.forEach((name, index) => {
+      mountains.forEach((mountain, index) => {
         const li = document.createElement("li");
-        li.textContent = `${index + 1}. ${name}`;
+        li.textContent = `${index + 1}. ${mountain.name} · ${mountain.region}`;
         mountainList.appendChild(li);
       });
+    }
+
+    function renderFilters() {
+      groups.forEach((group, index) => {
+        const label = document.createElement("label");
+        const input = document.createElement("input");
+        input.type = "checkbox";
+        input.checked = true;
+        input.addEventListener("change", () => {
+          if (input.checked) enabledGroups.add(group.id);
+          else enabledGroups.delete(group.id);
+          mountains = allMountains.filter((m) => enabledGroups.has(m.group.id));
+          spinButton.disabled = mountains.length === 0;
+          renderMountainList();
+        });
+        const suffix = index === 0 ? "" : " 추가분";
+        label.append(input, `${group.label}${suffix} (${group.mountains.length})`);
+        filters.appendChild(label);
+      });
+    }
+
+    function setFiltersDisabled(disabled) {
+      filters.querySelectorAll("input").forEach((input) => {
+        input.disabled = disabled;
+      });
+    }
+
+    function showMountain(mountain) {
+      currentNameEl.textContent = mountain.name;
+      currentMetaEl.textContent = mountain.region;
     }
 
     function addHistory(name) {
@@ -369,11 +450,12 @@
     let isSpinning = false;
 
     function spinRoulette() {
-      if (isSpinning) return;
+      if (isSpinning || mountains.length === 0) return;
       if (!currentNameEl || !display) return;
 
       isSpinning = true;
       if (spinButton) spinButton.disabled = true;
+      setFiltersDisabled(true);
       display.classList.add("spinning");
 
       const totalDuration = 2000;
@@ -382,19 +464,20 @@
 
       const intervalId = setInterval(() => {
         const idx = Math.floor(Math.random() * mountains.length);
-        currentNameEl.textContent = mountains[idx];
+        showMountain(mountains[idx]);
 
         const elapsed = Date.now() - startTime;
         if (elapsed >= totalDuration) {
           clearInterval(intervalId);
 
           const finalIndex = Math.floor(Math.random() * mountains.length);
-          const finalName = mountains[finalIndex];
-          currentNameEl.textContent = finalName;
-          addHistory(finalName);
+          const finalMountain = mountains[finalIndex];
+          showMountain(finalMountain);
+          addHistory(finalMountain.name);
 
           display.classList.remove("spinning");
           if (spinButton) spinButton.disabled = false;
+          setFiltersDisabled(false);
           isSpinning = false;
         }
       }, intervalTime);
@@ -404,6 +487,7 @@
       spinButton.addEventListener("click", spinRoulette);
     }
 
+    renderFilters();
     renderMountainList();
   </script>
 </body>
