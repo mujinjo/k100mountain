@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>대한민국 100대 명산 룰렛</title>
-<meta name="claude:search" content="산림청과 블랙야크의 100대 명산을 합친 121개 산 중 하나를 뽑는 룰렛. 해 모양 원판을 돌리면 능선 위 정상석에 산 이름과 높이가 새겨진다. 원판 색은 산 높이 구간이며, 높이와 목록, 지역을 고르고 다녀온 산을 뺄 수 있다. 내기에서 진 사람 이름을 적으면 결과에 이름과 뉴스 속보 말투의 한마디가 붙고, 캡처용 패배 확인서를 볼 수 있다. 등산지 추천, 랜덤 산 뽑기, mountain picker wheel.">
+<meta name="claude:search" content="산림청과 블랙야크의 100대 명산을 합친 121개 산 중 하나를 뽑는 룰렛. 해 모양 원판을 돌리면 능선 위 정상석에 산 이름과 높이가 새겨진다. 원판 색은 산 높이 구간이며, 높이와 목록, 지역을 고르고 다녀온 산을 뺄 수 있다. 내기에서 진 사람 이름을 적으면 결과에 이름과 뉴스 속보 말투의 한마디가 붙고, 캡처용 패배 확인서를 볼 수 있다. 효과음과 당첨 연출이 있다. 등산지 추천, 랜덤 산 뽑기, mountain picker wheel.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Song+Myung&display=swap">
 <style>
 :root{color-scheme:light dark;
@@ -38,6 +38,21 @@ header p{margin:6px 0 0}
 #meta,#talk{margin:4px 0 0}#talk{margin:6px auto 14px;max-width:34em;color:#ffe3b0}
 #talk span{display:block}
 #talk strong{background:var(--red);color:#fff;font-weight:400;font-size:14px;padding:2px 7px;border-radius:4px}
+#mute{position:absolute;z-index:3;top:100px;right:12px;min-height:44px;padding:0 10px;border:1px solid currentColor;border-radius:10px;background:none;color:var(--skyink);font-size:14px}
+#band{position:absolute;z-index:4;top:158px;left:-4%;width:108%;padding:9px 6%;display:flex;gap:10px;align-items:center;justify-content:center;background:var(--red);color:#fff;font-size:19px;white-space:nowrap;transform:rotate(-3deg);pointer-events:none;box-shadow:0 6px 0 #0003;animation:band 4s both}
+#band strong{flex:none;background:#fff;color:#b3152a;font-weight:400;font-size:15px;padding:2px 8px;border-radius:4px}
+#band span{overflow:hidden;text-overflow:ellipsis}
+#band.low{background:#59636a;box-shadow:none}#band.low strong{color:#59636a}
+@keyframes band{0%{transform:translateX(105%) rotate(-3deg)}9%,88%{transform:rotate(-3deg)}100%{transform:translateX(-105%) rotate(-3deg)}}
+.stage.high{animation:shake .7s}
+@keyframes shake{0%,100%{transform:none}15%,55%{transform:translate(-7px,4px)}35%,75%{transform:translate(7px,-4px)}}
+.stage.low .stone{animation:droop 2.4s}
+@keyframes droop{25%,75%{transform:scale(.86) rotate(7deg)}}
+@media(prefers-reduced-motion:reduce){.stage.high,.stage.low .stone{animation:none}#band{animation:none}}
+.reset{text-align:center}
+#reset{min-height:48px;padding:0 22px;border:1px solid var(--soft);border-radius:12px;background:none}
+#reset.sure{background:var(--red);border-color:var(--red);color:#fff}
+.reset p{margin:8px 0 0}
 .acts{display:flex;gap:10px;justify-content:center}
 #cert{min-height:58px;padding:0 14px;border:1px solid #ffe3b0;border-radius:12px;background:none;color:#ffe3b0}
 [hidden]{display:none!important}
@@ -84,6 +99,8 @@ footer{color:var(--soft);font-size:14px}
 <body>
 <section class="stage">
   <header><h1>대한민국 100대 명산 룰렛</h1><p>내기에서 진 당신을 위한 최고의 선택</p></header>
+  <button id="mute" type="button" aria-pressed="false">소리 켜짐</button>
+  <div id="band" aria-hidden="true" hidden><strong></strong><span></span></div>
   <svg id="wheel" viewBox="-100 -100 200 200" aria-hidden="true"></svg>
   <svg class="pin" viewBox="0 0 30 38" aria-hidden="true"><path d="M15 38 1 8Q15-6 29 8Z" fill="#d92b3a"/><path d="M15 38 15 1Q24 1 29 8Z" fill="#a81c2c"/></svg>
   <svg class="ridge" viewBox="0 0 1200 500" preserveAspectRatio="none" aria-hidden="true">
@@ -104,6 +121,7 @@ footer{color:var(--soft);font-size:14px}
   <p class="sr" id="live" aria-live="polite"></p>
 </section>
 <main>
+  <section class="reset"><button id="reset" type="button">초기화</button><p class="soft">이름, 뽑은 기록, 뺀 산, 뽑을 범위를 모두 처음으로 되돌립니다.</p></section>
   <section><h2>내기에서 진 사람</h2>
     <label class="sr" for="who">패자 이름</label><input id="who" type="text" maxlength="12" placeholder="이름을 적어주세요" autocomplete="off">
     <button class="text" id="fresh" type="button" hidden>새 내기 시작</button>
@@ -259,7 +277,8 @@ footer{color:var(--soft);font-size:14px}
     }));
     const $ = (id) => document.getElementById(id);
     const KEY = "k100mountain";
-    let state = { off: [], offBands: [], region: "", out: [], hist: [], q: "", who: "임채준", tries: 0, last: "", cert: null };
+    const START = { off: [], offBands: [], region: "", out: [], hist: [], q: "", who: "임채준", tries: 0, last: "", cert: null, mute: false };
+    let state = { ...START };
     try { state = { ...state, ...JSON.parse(localStorage.getItem(KEY)) }; } catch {}
     state.out = state.out.filter((n) => all.some((m) => m.full === n));
     state.off = state.off.filter((id) => groups.some((group) => group.id === id));
@@ -385,35 +404,139 @@ footer{color:var(--soft);font-size:14px}
       lock(false);
       labelSpin();
     }
+    // 효과음은 파일 없이 Web Audio로 만든다. 소리를 못 쓰는 환경이면 조용히 넘어간다.
+    let audio;
+    function wakeAudio() {
+      if (state.mute) return;
+      try {
+        audio ??= new AudioContext();
+        audio.resume().catch(() => {});
+      } catch {}
+    }
+    function tone(freq, length, { type = "square", volume = 0.08, delay = 0, to = freq } = {}) {
+      if (state.mute || !audio) return;
+      const t = audio.currentTime + delay;
+      const osc = audio.createOscillator();
+      const gain = audio.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t);
+      osc.frequency.exponentialRampToValueAtTime(to, t + length);
+      gain.gain.setValueAtTime(volume, t);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + length);
+      osc.connect(gain).connect(audio.destination);
+      osc.start(t);
+      osc.stop(t + length);
+    }
+    const buzz = (pattern) => { if (!state.mute) navigator.vibrate?.(pattern); };
+    const sounds = {
+      tick: () => tone(1100, 0.03, { volume: 0.05 }),
+      slowTick: () => { tone(760, 0.07, { volume: 0.13 }); buzz(18); },
+      stop: () => { tone(150, 0.5, { type: "sine", volume: 0.5, to: 38 }); buzz(120); },
+      high: () => {
+        [523, 523, 523, 784, 698, 784, 1047].forEach((f, i) => tone(f, i === 6 ? 0.8 : 0.16, { type: "sawtooth", volume: 0.1, delay: 0.25 + i * 0.13 }));
+        buzz([120, 60, 120, 60, 400]);
+      },
+      low: () => [392, 370, 349, 330].forEach((f, i) => tone(f, i === 3 ? 0.9 : 0.28, { type: "triangle", volume: 0.2, delay: 0.25 + i * 0.3, to: i === 3 ? 247 : f }))
+    };
+
+    let bandTimer;
+    function clearShow() {
+      clearTimeout(bandTimer);
+      $("band").hidden = true;
+      document.querySelector(".stage").classList.remove("high", "low");
+    }
+    // 1,500m 이상이거나 섬이면 긴급 속보, 500m 미만이면 맥 빠지는 연출
+    function show(m) {
+      const level = m.band === "h3" || accessOf(m) === "island" ? "high" : m.band === "h0" ? "low" : "";
+      sounds.stop();
+      if (!level) return;
+      sounds[level]();
+      document.querySelector(".stage").classList.add(level);
+      $("band").className = level;
+      $("band").firstChild.textContent = level === "high" ? "긴급 속보" : "아…";
+      $("band").lastChild.textContent = level === "high" ? `${state.who.trim() || "패자"}, ${m.name}행 확정` : `겨우 ${m.height}… 김샜습니다`;
+      $("band").hidden = false;
+      bandTimer = setTimeout(clearShow, 4000);
+    }
+
+    // 빠르게 돌다가 마지막 몇 칸은 점점 느리게 한 칸씩 넘어간다. 당첨 산은 돌기 전에 이미 정해져 있다.
+    const RUN = 4800, MOVE = 110, HOLDS = [160, 220, 300, 430, 620, 900], REVEAL = 450;
     function spin() {
       if (spinning || !pool.length) return;
       shuffle(pool);
       drawWheel();
+      clearShow();
+      wakeAudio();
       const i = Math.floor(Math.random() * pool.length);
+      const step = 360 / pool.length;
+      const holds = HOLDS.slice(Math.max(0, HOLDS.length - (pool.length - 1)));
       const from = angle % 360;
-      const goal = -(i + 0.5) * 360 / pool.length;
-      const to = from + 360 * 5 + ((goal - from) % 360 + 360) % 360;
+      const goal = -(i + 0.5) * step;
+      const to = from + 360 * 6 + ((goal - from) % 360 + 360) % 360;
+      const runTo = to - holds.length * step;
+      const total = RUN + holds.reduce((sum, hold) => sum + hold + MOVE, 0);
+      // 끝에서 완전히 멈추지 않고 약 0.2초에 한 칸 속도로 이어지게 해서, 뒤로 갈수록 계속 느려지게 한다
+      const glide = Math.min(0.5, step * RUN / 200 / (runTo - from));
+      const angleAt = (ms) => {
+        if (ms < RUN) return from + (runTo - from) * ((1 - glide) * (1 - (1 - ms / RUN) ** 3) + glide * ms / RUN);
+        let left = ms - RUN, at = runTo;
+        for (const hold of holds) {
+          if (left < hold) return at;
+          left -= hold;
+          if (left < MOVE) return at + step * left / MOVE;
+          left -= MOVE;
+          at += step;
+        }
+        return to;
+      };
       lock(true);
       $("cert").hidden = true;
       $("info").textContent = "돌아가는 중…";
       $("meta").textContent = $("talk").textContent = "";
-      const time = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 4200;
+      const quick = matchMedia("(prefers-reduced-motion: reduce)").matches;
       const start = performance.now();
+      let seen = null, lastTick = 0;
       const tick = (now) => {
-        const t = time ? Math.min(1, Math.max(0, now - start) / time) : 1;
-        setAngle(from + (to - from) * (1 - (1 - t) ** 4));
-        if (t < 1) { carve(underPin()); requestAnimationFrame(tick); }
-        else finish(pool[i]);
+        const ms = quick ? Infinity : Math.max(0, now - start);
+        if (ms >= total + REVEAL) {
+          setAngle(to);
+          finish(pool[i]);
+          show(pool[i]);
+          return;
+        }
+        setAngle(angleAt(ms));
+        const m = ms >= total ? pool[i] : underPin();
+        if (m !== seen) {
+          seen = m;
+          carve(m);
+          if (ms >= RUN) sounds.slowTick();
+          else if (now - lastTick > 45) { sounds.tick(); lastTick = now; }
+        }
+        if (ms >= RUN) $("info").textContent = "과연…";
+        requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);
+    }
+
+    function fillInputs() {
+      groups.forEach((g) => { $(`g-${g.id}`).checked = !state.off.includes(g.id); });
+      bands.forEach((b) => { $(b.id).checked = !state.offBands.includes(b.id); });
+      $("region").value = state.region;
+      $("q").value = state.q;
+      $("who").value = state.who;
+      $("mute").textContent = state.mute ? "소리 꺼짐" : "소리 켜짐";
+      $("mute").setAttribute("aria-pressed", state.mute);
+    }
+    function idle() {
+      clearShow();
+      $("info").textContent = "패자의 산을 뽑아주세요";
+      $("meta").textContent = $("talk").textContent = $("live").textContent = "";
     }
 
     $("groups").innerHTML = groups.map((group, g) => `<label class="chip" style="--c:var(--ink)"><input type="checkbox" id="g-${group.id}"${state.off.includes(group.id) ? "" : " checked"}>${group.label} ${g ? "+" : ""}${group.mountains.length}</label>`).join("");
     $("bands").innerHTML = bands.map((b) => `<label class="chip" style="--c:var(--${b.id})"><input type="checkbox" id="${b.id}"${state.offBands.includes(b.id) ? "" : " checked"}>${b.label} (${all.filter((m) => m.band === b.id).length})</label>`).join("");
     $("region").innerHTML += [...new Set(all.flatMap((m) => m.region.split("·")))].sort((a, b) => a.localeCompare(b, "ko")).map((r) => `<option>${r}</option>`).join("");
-    $("region").value = state.region;
-    $("q").value = state.q;
-    $("who").value = state.who;
+    fillInputs();
     $("name").style.fontSize = "82px";
 
     const update = () => { save(); render(); };
@@ -424,8 +547,35 @@ footer{color:var(--soft);font-size:14px}
     $("fresh").addEventListener("click", () => {
       newBet();
       save();
-      $("info").textContent = "패자의 산을 뽑아주세요";
-      $("meta").textContent = $("talk").textContent = "";
+      idle();
+    });
+    $("mute").addEventListener("click", () => {
+      state.mute = !state.mute;
+      save();
+      fillInputs();
+      if (state.mute) audio?.suspend(); else wakeAudio();
+    });
+    // 실수로 지우지 않도록 두 번 눌러야 초기화된다
+    let sureTimer;
+    function askReset(on) {
+      clearTimeout(sureTimer);
+      $("reset").classList.toggle("sure", on);
+      $("reset").textContent = on ? "한 번 더 누르면 초기화됩니다" : "초기화";
+      if (on) sureTimer = setTimeout(askReset, 4000, false);
+    }
+    $("reset").addEventListener("click", () => {
+      if (!$("reset").classList.contains("sure")) return askReset(true);
+      askReset(false);
+      state = { ...START, mute: state.mute };
+      save();
+      setAngle(0);
+      $("name").textContent = "명산";
+      $("name").style.fontSize = "80px";
+      $("height").textContent = "";
+      fillInputs();
+      idle();
+      labelSpin();
+      render();
     });
     $("q").addEventListener("input", (e) => { state.q = e.target.value; update(); });
     $("list").addEventListener("click", (e) => {
