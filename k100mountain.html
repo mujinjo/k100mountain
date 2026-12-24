@@ -460,7 +460,7 @@ footer{color:var(--soft);font-size:14px}
     }
 
     // 빠르게 돌다가 마지막 몇 칸은 점점 느리게 한 칸씩 넘어간다. 당첨 산은 돌기 전에 이미 정해져 있다.
-    const RUN = 4800, MOVE = 110, HOLDS = [160, 220, 300, 430, 620, 900], REVEAL = 450;
+    const RUN = 4800, MOVE = 110, HOLDS = [120, 160, 210, 280, 370, 500], REVEAL = 300;
     function spin() {
       if (spinning || !pool.length) return;
       shuffle(pool);
