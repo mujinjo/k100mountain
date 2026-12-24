@@ -126,7 +126,7 @@ footer{color:var(--soft);font-size:14px}
   <div class="paper">
     <h2 id="cTitle">패배 확인서</h2>
     <p id="cText"></p>
-    <dl><dt>벌칙 산</dt><dd id="cPeak"></dd><dt>높이</dt><dd id="cHeight"></dd><dt>소재지</dt><dd id="cRegion"></dd><dt>결과 불복</dt><dd id="cTries"></dd></dl>
+    <dl><dt>벌칙 산</dt><dd id="cPeak"></dd><dt>높이</dt><dd id="cHeight"></dd><dt>소재지</dt><dd id="cRegion"></dd></dl>
     <ol><li>정상석 인증 사진을 단톡방에 올린다.</li><li>교통비와 간식비는 본인이 낸다.</li><li>케이블카와 곤돌라는 무효로 한다.</li></ol>
     <p id="cDate"></p>
     <div id="cSign"><span id="cName"></span><svg viewBox="0 0 80 80" aria-hidden="true"><g fill="none" stroke="#c8202f"><circle cx="40" cy="40" r="36" stroke-width="4"/><circle cx="40" cy="40" r="30" stroke-width="1.5"/></g><text x="40" y="50" text-anchor="middle" font-size="27" fill="#c8202f" font-family="Song Myung,serif">패배</text></svg></div>
@@ -330,7 +330,7 @@ footer{color:var(--soft);font-size:14px}
       $("cert").hidden = !state.cert;
     }
     function showCert() {
-      const { who, full, tries, date } = state.cert;
+      const { who, full, date } = state.cert;
       const m = all.find((x) => x.full === full);
       if (!m) return;
       // 이름 끝 글자의 받침에 맞춰 은/는을 고른다
@@ -340,7 +340,6 @@ footer{color:var(--soft);font-size:14px}
       $("cPeak").textContent = m.full;
       $("cHeight").textContent = m.height;
       $("cRegion").textContent = m.region;
-      $("cTries").textContent = tries > 1 ? `${tries - 1}회 (기록됨)` : "없음";
       $("cDate").textContent = date;
       $("cName").textContent = `서약인 ${who}`;
       $("paper").showModal();
@@ -366,7 +365,7 @@ footer{color:var(--soft);font-size:14px}
       const talk = talkFor(m, who, state.tries, all.find((x) => x.full === state.last));
       state.last = m.full;
       const now = new Date();
-      state.cert = { who: who || "패자", full: m.full, tries: state.tries, date: `${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일` };
+      state.cert = { who: who || "패자", full: m.full, date: `${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일` };
       $("info").textContent = title;
       $("meta").replaceChildren(`${m.full} · ${m.height} · ${m.region}`, link);
       $("talk").replaceChildren(...talk.map((line, i) => {
