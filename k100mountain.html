@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>대한민국 100대 명산 룰렛</title>
-<meta name="claude:search" content="산림청과 블랙야크의 100대 명산을 합친 121개 산 중 하나를 뽑는 룰렛. 해 모양 원판을 돌리면 능선 위 정상석에 산 이름과 높이가 새겨진다. 원판 색은 산 높이 구간이며, 높이와 목록, 지역을 고르고 다녀온 산을 뺄 수 있다. 등산지 추천, 랜덤 산 뽑기, mountain picker wheel.">
+<meta name="claude:search" content="산림청과 블랙야크의 100대 명산을 합친 121개 산 중 하나를 뽑는 룰렛. 해 모양 원판을 돌리면 능선 위 정상석에 산 이름과 높이가 새겨진다. 원판 색은 산 높이 구간이며, 높이와 목록, 지역을 고르고 다녀온 산을 뺄 수 있다. 내기에서 진 사람 이름을 적으면 결과에 이름과 한마디가 붙는다. 등산지 추천, 랜덤 산 뽑기, mountain picker wheel.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Song+Myung&display=swap">
 <style>
 :root{color-scheme:light dark;
@@ -19,7 +19,7 @@ button,input,select{font:inherit;color:inherit}
 button,select,summary{cursor:pointer}
 :focus-visible{outline:3px solid #ffc53d;outline-offset:3px}
 h1,h2{font-family:"Song Myung","Apple SD Gothic Neo",serif;font-weight:400;line-height:1.1;margin:0}
-.stage{position:relative;height:clamp(600px,92svh,820px);overflow:hidden;background:linear-gradient(var(--sky1),var(--sky2) 62%);--d:min(88vw,470px)}
+.stage{position:relative;height:clamp(720px,100svh,880px);overflow:hidden;background:linear-gradient(var(--sky1),var(--sky2) 62%);--d:min(88vw,470px)}
 .stage header{position:relative;z-index:1;padding:22px max(5vw,16px) 0;color:var(--skyink);text-align:center}
 h1{font-size:clamp(32px,5.4vw,46px)}
 header p{margin:6px 0 0}
@@ -27,15 +27,17 @@ header p{margin:6px 0 0}
 #wheel path,#wheel circle{stroke:var(--sky1);stroke-width:.35}
 .h0{fill:var(--h0)}.h1{fill:var(--h1)}.h2{fill:var(--h2)}.h3{fill:var(--h3)}.odd{fill-opacity:.78}
 .pin{position:absolute;top:112px;left:calc(50% - 15px);width:30px;height:38px;z-index:2;filter:none}
-.ridge{position:absolute;left:0;bottom:0;width:100%;height:58%}
-.stone{position:absolute;bottom:176px;left:calc(50% - 86px);width:172px;height:296px}
+.ridge{position:absolute;left:0;bottom:0;width:100%;height:66%}
+.stone{position:absolute;bottom:238px;transform:scale(.86);transform-origin:bottom;left:calc(50% - 86px);width:172px;height:296px}
 .stone svg{position:absolute;inset:0;width:100%;height:100%}
 #height{position:absolute;left:0;right:6px;bottom:34px;text-align:center;color:#231f20;font:20px/1 "Song Myung",serif}
 #name{position:absolute;inset:14px 0 62px;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;text-orientation:upright;font-family:"Song Myung",serif;color:#231f20;line-height:1;letter-spacing:.06em;white-space:nowrap}
-.ground{position:absolute;left:0;right:0;bottom:0;height:196px}
+.ground{position:absolute;left:0;right:0;bottom:0;width:100%;height:264px}
 .panel{position:absolute;left:0;right:0;bottom:22px;text-align:center;padding:0 16px}
-#info{margin:0 0 12px;min-height:26px}
-#info a{color:#ffd47a;margin-left:10px;display:inline-block}
+#info{margin:0;font:26px/1.2 "Song Myung","Apple SD Gothic Neo",serif}
+#meta,#talk{margin:4px 0 0}#talk{margin:6px auto 14px;max-width:34em;color:#ffe3b0}
+#talk span{display:inline-block;margin:0 4px}
+#meta a{color:#ffd47a;margin-left:10px;display:inline-block}
 #spin{min-width:200px;min-height:58px;border:0;border-radius:12px;background:var(--red);color:#fff;font-size:21px;box-shadow:0 5px 0 #8d1522;touch-action:manipulation}
 #spin:active{transform:translateY(4px);box-shadow:0 1px 0 #8d1522}
 #spin:disabled{background:#64777a;box-shadow:0 5px 0 #43565a;cursor:default}
@@ -47,8 +49,8 @@ h2{font-size:26px;margin-bottom:14px}
 .chip:has(:focus-visible){outline:3px solid #ffc53d}
 .chip input{appearance:none;width:18px;height:18px;margin:0;border-radius:50%;border:2px solid var(--c);outline:0}
 .chip input:checked{background:var(--c)}
-select,#q{min-height:44px;border:1px solid var(--line);border-radius:10px;background:#0a2a2d;padding:0 12px}
-#q{flex:1 1 180px;max-width:320px}#q::placeholder{color:var(--soft)}
+select,#q,#who{min-height:44px;border:1px solid var(--line);border-radius:10px;background:#0a2a2d;padding:0 12px}
+#q{flex:1 1 180px;max-width:320px}#who{width:min(100%,260px)}#q::placeholder{color:var(--soft)}
 .text{background:none;border:0;min-height:44px;text-decoration:underline;text-underline-offset:4px;padding:0 6px}
 .soft{color:var(--soft);margin:0 0 12px}
 #list{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,158px),1fr));gap:0 18px}
@@ -65,7 +67,7 @@ footer{color:var(--soft);font-size:14px}
 </head>
 <body>
 <section class="stage">
-  <header><h1>대한민국 100대 명산 룰렛</h1><p>산림청과 블랙야크 명산을 합친 121개 산</p></header>
+  <header><h1>대한민국 100대 명산 룰렛</h1><p>내기에서 진 당신을 위한 최고의 선택</p></header>
   <svg id="wheel" viewBox="-100 -100 200 200" aria-hidden="true"></svg>
   <svg class="pin" viewBox="0 0 30 38" aria-hidden="true"><path d="M15 38 1 8Q15-6 29 8Z" fill="#d92b3a"/><path d="M15 38 15 1Q24 1 29 8Z" fill="#a81c2c"/></svg>
   <svg class="ridge" viewBox="0 0 1200 500" preserveAspectRatio="none" aria-hidden="true">
@@ -81,11 +83,14 @@ footer{color:var(--soft);font-size:14px}
     <div id="name" aria-hidden="true">명산</div>
     <div id="height" aria-hidden="true"></div>
   </div>
-  <svg class="ground" viewBox="0 0 1200 196" preserveAspectRatio="none" aria-hidden="true"><path fill="var(--bg)" d="M0 60C180 50 340 4 600 4S1040 50 1200 66V196H0Z"/></svg>
-  <div class="panel"><p id="info">이번 산행은 어디로 갈까요?</p><button id="spin" type="button">룰렛 돌리기</button></div>
+  <svg class="ground" viewBox="0 0 1200 196" preserveAspectRatio="none" aria-hidden="true"><path fill="var(--bg)" d="M0 26C180 22 340 4 600 4S1040 22 1200 30V196H0Z"/></svg>
+  <div class="panel"><p id="info">패자의 산을 뽑아주세요</p><p id="meta"></p><p id="talk"></p><button id="spin" type="button">룰렛 돌리기</button></div>
   <p class="sr" id="live" aria-live="polite"></p>
 </section>
 <main>
+  <section><h2>내기에서 진 사람</h2>
+    <label class="sr" for="who">패자 이름</label><input id="who" type="text" maxlength="12" placeholder="이름을 적어주세요" autocomplete="off">
+  </section>
   <section><h2>뽑을 범위</h2>
     <p class="soft">원판의 색은 산 높이입니다. 색을 끄면 그 높이의 산은 빠집니다.</p>
     <div class="row" id="bands"></div>
@@ -98,7 +103,7 @@ footer{color:var(--soft);font-size:14px}
     <div class="row"><label class="sr" for="q">산 이름 검색</label><input id="q" type="search" placeholder="산 이름 검색" autocomplete="off"><button class="text" id="restore" type="button" hidden></button></div>
     <ul id="list"></ul>
   </section>
-  <footer>블랙야크 +21은 산림청 목록에 없는 산만 센 수입니다. 높이는 소수점 아래를 반올림했고, 자료에 따라 몇 m씩 다를 수 있습니다.</footer>
+  <footer>블랙야크 +21은 산림청 목록에 없는 산만 센 수입니다. 높이는 소수점 아래를 반올림했고, 자료에 따라 몇 m씩 다를 수 있습니다. 서울 접근성 한마디는 소재 시·도로 나눈 대략적인 기준입니다.</footer>
 </main>
 <script>
 {
@@ -129,6 +134,28 @@ footer{color:var(--soft);font-size:14px}
       { id: "h2", min: 1000, label: "1,000~1,499m" },
       { id: "h3", min: 1500, label: "1,500m 이상" }
     ];
+    // 결과에 붙는 한마디: 높이 구간별 + 서울 접근성별로 하나씩 무작위
+    const heightTalk = {
+      h0: ["높이만 보면 산책입니다. 운도 좋으시네요.", "봐준 겁니다. 감사 인사부터 하세요.", "낮다고 얕보다가 숨찹니다."],
+      h1: ["딱 벌칙다운 높이입니다.", "정상석 인증샷 없으면 무효입니다.", "내일 계단은 난간 잡고 내려가세요."],
+      h2: ["1,000m급이네요. 종아리에 미리 사과하세요.", "내기는 신중했어야죠.", "도시락은 두 개 챙기세요."],
+      h3: ["1,500m가 넘습니다. 무릎 보호대 챙기세요.", "대한민국 최상위권 당첨, 축하드립니다.", "이쯤 되면 벌칙이 아니라 원정입니다."]
+    };
+    const accessTalk = {
+      near: ["수도권이라 멀다는 핑계도 안 통합니다.", "서울에서 가까우니 이번 주말에 바로 가시죠.", "가까워서 미룰 이유가 없네요."],
+      mid: ["서울에서 당일치기 가능, 대신 새벽 출발입니다.", "아침 일찍 나서면 하루에 끝납니다.", "휴게소 간식은 진 사람이 삽니다."],
+      far: ["서울에서 멀어서 가는 길부터 벌칙입니다.", "1박 2일 짐부터 싸세요.", "이동 시간이 산행 시간보다 길 수도 있습니다."],
+      island: ["섬 산입니다. 교통편부터 예약하세요.", "바다를 건너야 합니다. 날씨도 빌어야겠네요.", "등산화보다 표가 먼저입니다."]
+    };
+    // 서울 접근성은 소재 시·도로 나눈 대략적 구분이고, 시·도와 어긋나는 산만 따로 지정한다
+    const accessOverride = {
+      "한라산": "island", "성인봉(울릉도)": "island", "깃대봉(홍도)": "island", "지리산(사량도)": "island",
+      "주흘산": "mid", "황장산": "mid", "응봉산": "far"
+    };
+    const accessOf = (m) => accessOverride[m.full]
+      || (/서울|경기|인천/.test(m.region) ? "near" : /강원|충북|충남/.test(m.region) ? "mid" : "far");
+    const pick = (list) => list[Math.floor(Math.random() * list.length)];
+
     const all = groups.flatMap((group, g) => group.mountains.map((entry) => {
       const [full, region, height] = entry.split("|");
       const [, name, note = ""] = full.match(/^([^(]+)(?:\((.+)\))?$/);
@@ -138,7 +165,7 @@ footer{color:var(--soft);font-size:14px}
     }));
     const $ = (id) => document.getElementById(id);
     const KEY = "k100mountain";
-    let state = { off: [], offBands: [], region: "", out: [], hist: [], q: "" };
+    let state = { off: [], offBands: [], region: "", out: [], hist: [], q: "", who: "임채준" };
     try { state = { ...state, ...JSON.parse(localStorage.getItem(KEY)) }; } catch {}
     state.out = state.out.filter((n) => all.some((m) => m.full === n));
     state.off = state.off.filter((id) => groups.some((group) => group.id === id));
@@ -189,7 +216,11 @@ footer{color:var(--soft);font-size:14px}
       renderHistory();
     }
     function renderHistory() {
-      $("hist").innerHTML = state.hist.map((name) => `<li>${name}</li>`).join("");
+      $("hist").replaceChildren(...state.hist.map((entry) => {
+        const li = document.createElement("li");
+        li.textContent = entry;
+        return li;
+      }));
       $("none").hidden = state.hist.length > 0;
       $("clear").hidden = !state.hist.length;
     }
@@ -206,9 +237,18 @@ footer{color:var(--soft);font-size:14px}
       link.target = "_blank";
       link.rel = "noopener";
       link.textContent = "지도에서 보기";
-      $("info").replaceChildren(`${m.full} · ${m.height} · ${m.region}`, link);
-      $("live").textContent = `${m.full}, 높이 ${m.height}, ${m.region}`;
-      state.hist = [m.full, ...state.hist].slice(0, 20);
+      const who = state.who.trim();
+      const title = `${who ? `${who} 님, ` : ""}${m.name} 당첨!`;
+      const talk = [pick(heightTalk[m.band]), pick(accessTalk[accessOf(m)])];
+      $("info").textContent = title;
+      $("meta").replaceChildren(`${m.full} · ${m.height} · ${m.region}`, link);
+      $("talk").replaceChildren(...talk.map((line) => {
+        const span = document.createElement("span");
+        span.textContent = line;
+        return span;
+      }));
+      $("live").textContent = `${title} ${m.full}, 높이 ${m.height}, ${m.region}. ${talk.join(" ")}`;
+      state.hist = [who ? `${who} → ${m.full}` : m.full, ...state.hist].slice(0, 20);
       save();
       renderHistory();
       lock(false);
@@ -224,6 +264,7 @@ footer{color:var(--soft);font-size:14px}
       const to = from + 360 * 5 + ((goal - from) % 360 + 360) % 360;
       lock(true);
       $("info").textContent = "돌아가는 중…";
+      $("meta").textContent = $("talk").textContent = "";
       const time = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 4200;
       const start = performance.now();
       const tick = (now) => {
@@ -240,12 +281,14 @@ footer{color:var(--soft);font-size:14px}
     $("region").innerHTML += [...new Set(all.flatMap((m) => m.region.split("·")))].sort((a, b) => a.localeCompare(b, "ko")).map((r) => `<option>${r}</option>`).join("");
     $("region").value = state.region;
     $("q").value = state.q;
+    $("who").value = state.who;
     $("name").style.fontSize = "82px";
 
     const update = () => { save(); render(); };
     $("groups").addEventListener("change", () => { state.off = groups.filter((g) => !$(`g-${g.id}`).checked).map((g) => g.id); update(); });
     $("bands").addEventListener("change", () => { state.offBands = bands.filter((b) => !$(b.id).checked).map((b) => b.id); update(); });
     $("region").addEventListener("change", (e) => { state.region = e.target.value; update(); });
+    $("who").addEventListener("input", (e) => { state.who = e.target.value; save(); });
     $("q").addEventListener("input", (e) => { state.q = e.target.value; update(); });
     $("list").addEventListener("click", (e) => {
       const n = e.target.closest("button")?.dataset.n;
