@@ -460,7 +460,7 @@ footer{color:var(--soft);font-size:14px}
     }
 
     // 빠르게 돌다가 마지막 몇 칸은 점점 느리게 한 칸씩 넘어간다. 당첨 산은 돌기 전에 이미 정해져 있다.
-    const RUN = 4800, MOVE = 110, HOLDS = [120, 160, 210, 280, 370, 500], REVEAL = 300;
+    const RUN = 4800, MOVE = 110, HOLDS = [200, 330, 500], REVEAL = 300;
     function spin() {
       if (spinning || !pool.length) return;
       shuffle(pool);
@@ -475,8 +475,8 @@ footer{color:var(--soft);font-size:14px}
       const to = from + 360 * 6 + ((goal - from) % 360 + 360) % 360;
       const runTo = to - holds.length * step;
       const total = RUN + holds.reduce((sum, hold) => sum + hold + MOVE, 0);
-      // 끝에서 완전히 멈추지 않고 약 0.2초에 한 칸 속도로 이어지게 해서, 뒤로 갈수록 계속 느려지게 한다
-      const glide = Math.min(0.5, step * RUN / 200 / (runTo - from));
+      // 끝에서 완전히 멈추지 않고 약 0.1초에 한 칸 속도로 이어지게 해서, 뒤로 갈수록 계속 느려지게 한다
+      const glide = Math.min(0.5, step * RUN / 110 / (runTo - from));
       const angleAt = (ms) => {
         if (ms < RUN) return from + (runTo - from) * ((1 - glide) * (1 - (1 - ms / RUN) ** 3) + glide * ms / RUN);
         let left = ms - RUN, at = runTo;
