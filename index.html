@@ -1,410 +1,264 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8" />
-  <title>대한민국 100대 명산 룰렛</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: radial-gradient(circle at top, #e0f4ff, #dfe7ff, #f5f5ff);
-      color: #111827;
-    }
-
-    .app {
-      background: #ffffffee;
-      backdrop-filter: blur(10px);
-      border-radius: 24px;
-      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.12);
-      padding: 24px 24px 20px;
-      max-width: 720px;
-      width: 100%;
-    }
-
-    .header {
-      margin-bottom: 16px;
-    }
-
-    .title {
-      font-size: 1.5rem;
-      font-weight: 700;
-      letter-spacing: -0.03em;
-      margin-bottom: 4px;
-    }
-
-    .subtitle {
-      font-size: 0.9rem;
-      color: #555;
-    }
-
-    .roulette-card {
-      margin-top: 16px;
-      padding: 20px;
-      border-radius: 20px;
-      background: linear-gradient(135deg, #f5f7ff, #eef8ff);
-      display: grid;
-      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-      gap: 16px;
-      align-items: stretch;
-    }
-
-    .current {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 16px;
-    }
-
-    .current-label {
-      font-size: 0.9rem;
-      color: #666;
-    }
-
-    .current-display {
-      width: 210px;
-      height: 210px;
-      border-radius: 999px;
-      border: 4px solid #4f46e5;
-      background: radial-gradient(circle at 30% 20%, #ffffff, #e5edff);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 20px;
-      box-shadow:
-        0 0 0 6px rgba(79, 70, 229, 0.08),
-        0 18px 30px rgba(15, 23, 42, 0.18);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .current-display.spinning {
-      transform: scale(1.03);
-      box-shadow:
-        0 0 0 8px rgba(79, 70, 229, 0.14),
-        0 22px 40px rgba(15, 23, 42, 0.3);
-    }
-
-    .current-name {
-      font-size: 1.4rem;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      color: #111827;
-    }
-
-    .spin-button {
-      padding: 10px 28px;
-      border-radius: 999px;
-      border: none;
-      cursor: pointer;
-      font-size: 1rem;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      background: linear-gradient(135deg, #4f46e5, #6366f1);
-      color: #fff;
-      box-shadow: 0 10px 20px rgba(79, 70, 229, 0.4);
-      transition:
-        transform 0.1s ease,
-        box-shadow 0.1s ease,
-        opacity 0.2s ease;
-    }
-
-    .spin-button:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 14px 28px rgba(79, 70, 229, 0.5);
-    }
-
-    .spin-button:active {
-      transform: translateY(1px) scale(0.98);
-      box-shadow: 0 6px 14px rgba(79, 70, 229, 0.35);
-    }
-
-    .spin-button:disabled {
-      opacity: 0.55;
-      cursor: default;
-      box-shadow: none;
-      transform: none;
-    }
-
-    .side {
-      display: flex;
-      flex-direction: column;
-      height: 100%;
-      gap: 10px;
-    }
-
-    .side-title {
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: #374151;
-    }
-
-    .history {
-      flex: 1;
-      background: #ffffff;
-      border-radius: 14px;
-      padding: 10px 10px 8px;
-      box-shadow: inset 0 0 0 1px rgba(148, 163, 184, 0.22);
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .history-list {
-      list-style: none;
-      overflow-y: auto;
-      padding-right: 3px;
-      flex: 1;
-      font-size: 0.86rem;
-    }
-
-    .history-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 3px 6px;
-      border-radius: 8px;
-      margin-bottom: 2px;
-    }
-
-    .history-item:nth-child(odd) {
-      background: #f9fafb;
-    }
-
-    .history-item span {
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 140px;
-    }
-
-    .history-badge {
-      font-size: 0.7rem;
-      padding: 2px 6px;
-      border-radius: 999px;
-      background: #eef2ff;
-      color: #4338ca;
-      margin-left: 8px;
-      flex-shrink: 0;
-    }
-
-    .list-container {
-      background: #ffffff;
-      border-radius: 14px;
-      padding: 8px 10px 6px;
-      box-shadow: inset 0 0 0 1px rgba(148, 163, 184, 0.22);
-      flex-shrink: 0;
-      max-height: 170px;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .list-header-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 4px;
-    }
-
-    .mountain-count {
-      font-size: 0.78rem;
-      color: #6b7280;
-    }
-
-    .mountain-list {
-      list-style: none;
-      font-size: 0.8rem;
-      line-height: 1.4;
-      overflow-y: auto;
-      padding-right: 3px;
-    }
-
-    .mountain-list li {
-      white-space: nowrap;
-      text-overflow: ellipsis;
-      overflow: hidden;
-    }
-
-    .footer {
-      margin-top: 10px;
-      font-size: 0.75rem;
-      color: #9ca3af;
-      text-align: right;
-    }
-
-    @media (max-width: 720px) {
-      .app {
-        margin: 16px;
-        padding: 18px 16px 16px;
-      }
-
-      .roulette-card {
-        grid-template-columns: minmax(0, 1fr);
-      }
-
-      .current-display {
-        width: 180px;
-        height: 180px;
-      }
-
-      .current-name {
-        font-size: 1.2rem;
-      }
-
-      .history-item span {
-        max-width: 160px;
-      }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>대한민국 100대 명산 룰렛</title>
+<meta name="claude:search" content="산림청과 블랙야크의 100대 명산을 합친 121개 산 중 하나를 뽑는 룰렛. 해 모양 원판을 돌리면 능선 위 정상석에 산 이름과 높이가 새겨진다. 원판 색은 산 높이 구간이며, 높이와 목록, 지역을 고르고 다녀온 산을 뺄 수 있다. 등산지 추천, 랜덤 산 뽑기, mountain picker wheel.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Song+Myung&display=swap">
+<style>
+:root{color-scheme:light dark;
+--sky1:light-dark(#f58f6c,#131a3a);--sky2:light-dark(#ffe0a3,#5a4a7c);--skyink:light-dark(#3a1420,#fdf0dc);
+--r1:light-dark(#d98a7e,#46406f);--r2:light-dark(#96607a,#2d2f58);--r3:light-dark(#4b4a68,#1c2546);
+--bg:light-dark(#123a3c,#0b1f26);--ink:#f6efdf;--soft:#b9cdc4;--line:#ffffff2e;--red:#d92b3a;
+--h0:light-dark(#6f9f58,#5f8f6a);--h1:light-dark(#ffe58a,#ecd99a);--h2:light-dark(#f0803c,#d98a5c);--h3:light-dark(#a8233f,#b8486a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all}
+button,input,select{font:inherit;color:inherit}
+button,select,summary{cursor:pointer}
+:focus-visible{outline:3px solid #ffc53d;outline-offset:3px}
+h1,h2{font-family:"Song Myung","Apple SD Gothic Neo",serif;font-weight:400;line-height:1.1;margin:0}
+.stage{position:relative;height:clamp(600px,92svh,820px);overflow:hidden;background:linear-gradient(var(--sky1),var(--sky2) 62%);--d:min(88vw,470px)}
+.stage header{position:relative;z-index:1;padding:22px max(5vw,16px) 0;color:var(--skyink);text-align:center}
+h1{font-size:clamp(32px,5.4vw,46px)}
+header p{margin:6px 0 0}
+#wheel{position:absolute;top:128px;left:calc(50% - var(--d)/2);width:var(--d);height:var(--d);border-radius:50%;will-change:transform}
+#wheel path,#wheel circle{stroke:var(--sky1);stroke-width:.35}
+.h0{fill:var(--h0)}.h1{fill:var(--h1)}.h2{fill:var(--h2)}.h3{fill:var(--h3)}.odd{fill-opacity:.78}
+.pin{position:absolute;top:112px;left:calc(50% - 15px);width:30px;height:38px;z-index:2;filter:none}
+.ridge{position:absolute;left:0;bottom:0;width:100%;height:58%}
+.stone{position:absolute;bottom:176px;left:calc(50% - 86px);width:172px;height:296px}
+.stone svg{position:absolute;inset:0;width:100%;height:100%}
+#height{position:absolute;left:0;right:6px;bottom:34px;text-align:center;color:#231f20;font:20px/1 "Song Myung",serif}
+#name{position:absolute;inset:14px 0 62px;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;text-orientation:upright;font-family:"Song Myung",serif;color:#231f20;line-height:1;letter-spacing:.06em;white-space:nowrap}
+.ground{position:absolute;left:0;right:0;bottom:0;height:196px}
+.panel{position:absolute;left:0;right:0;bottom:22px;text-align:center;padding:0 16px}
+#info{margin:0 0 12px;min-height:26px}
+#info a{color:#ffd47a;margin-left:10px;display:inline-block}
+#spin{min-width:200px;min-height:58px;border:0;border-radius:12px;background:var(--red);color:#fff;font-size:21px;box-shadow:0 5px 0 #8d1522;touch-action:manipulation}
+#spin:active{transform:translateY(4px);box-shadow:0 1px 0 #8d1522}
+#spin:disabled{background:#64777a;box-shadow:0 5px 0 #43565a;cursor:default}
+main{max-width:1240px;margin:auto;padding:28px max(5vw,16px) 56px;display:grid;gap:36px}
+h2{font-size:26px;margin-bottom:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.chip:has(:checked){background:#ffffff1c}
+.chip:has(:focus-visible){outline:3px solid #ffc53d}
+.chip input{appearance:none;width:18px;height:18px;margin:0;border-radius:50%;border:2px solid var(--c);outline:0}
+.chip input:checked{background:var(--c)}
+select,#q{min-height:44px;border:1px solid var(--line);border-radius:10px;background:#0a2a2d;padding:0 12px}
+#q{flex:1 1 180px;max-width:320px}#q::placeholder{color:var(--soft)}
+.text{background:none;border:0;min-height:44px;text-decoration:underline;text-underline-offset:4px;padding:0 6px}
+.soft{color:var(--soft);margin:0 0 12px}
+#list{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,158px),1fr));gap:0 18px}
+#list button{width:100%;min-height:48px;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:6px 0;display:flex;gap:9px;align-items:center;line-height:1.25}
+#list i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--c)}
+#list small{display:block;font-size:13px;color:var(--soft)}
+#list [aria-pressed=true]{opacity:.62}#list [aria-pressed=true] b{text-decoration:line-through}
+b{font-weight:400}
+#hist{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px 22px}
+#hist li:first-child{color:#ffd47a}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+footer{color:var(--soft);font-size:14px}
+</style>
 </head>
 <body>
-  <div class="app">
-    <header class="header">
-      <div class="title">대한민국 100대 명산 룰렛</div>
-      <div class="subtitle">산림청 선정 100대 명산 중 하나를 무작위로 골라줍니다.</div>
-    </header>
-
-    <main class="roulette-card">
-      <section class="current">
-        <div class="current-label">이번에 뽑힌 산</div>
-        <div id="display" class="current-display">
-          <div id="currentName" class="current-name">Spin을 눌러 시작하세요</div>
-        </div>
-        <button id="spinButton" class="spin-button" onclick="spinRoulette()">
-          Spin
-        </button>
-      </section>
-
-      <section class="side">
-        <div class="history">
-          <div class="side-title">결과 히스토리</div>
-          <ul id="historyList" class="history-list"></ul>
-        </div>
-
-        <div class="list-container">
-          <div class="list-header-row">
-            <div class="side-title">산림청 100대 명산 목록</div>
-            <div id="mountainCount" class="mountain-count"></div>
-          </div>
-          <ul id="mountainList" class="mountain-list"></ul>
-        </div>
-      </section>
-    </main>
-
-    <footer class="footer">
-      산림청 선정 100대 명산 목록(2002년 기준)을 바탕으로 구성되었습니다.
-    </footer>
+<section class="stage">
+  <header><h1>대한민국 100대 명산 룰렛</h1><p>산림청과 블랙야크 명산을 합친 121개 산</p></header>
+  <svg id="wheel" viewBox="-100 -100 200 200" aria-hidden="true"></svg>
+  <svg class="pin" viewBox="0 0 30 38" aria-hidden="true"><path d="M15 38 1 8Q15-6 29 8Z" fill="#d92b3a"/><path d="M15 38 15 1Q24 1 29 8Z" fill="#a81c2c"/></svg>
+  <svg class="ridge" viewBox="0 0 1200 500" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="var(--r1)" d="M0 190C60 170 90 110 150 90C210 110 240 180 310 200C390 215 420 160 490 170C600 200 700 230 790 180C850 130 890 60 960 50C1030 70 1080 150 1200 130V500H0Z"/>
+    <path fill="var(--r2)" d="M0 270C90 250 130 180 220 175C290 190 330 260 430 280C560 300 690 290 800 250C880 215 930 160 1010 165C1090 185 1130 240 1200 235V500H0Z"/>
+    <path fill="var(--r3)" d="M0 350C110 330 190 290 280 300C390 310 450 330 600 325C760 320 840 330 930 290C1030 262 1110 310 1200 320V500H0Z"/>
+  </svg>
+  <div class="stone">
+    <svg viewBox="0 0 172 296" aria-hidden="true">
+      <defs><clipPath id="c"><path d="M20 296C10 220 8 130 22 62C32 22 66 4 100 8C140 14 156 50 160 104C166 180 162 240 156 296Z"/></clipPath><linearGradient id="s"><stop stop-color="#f4efe6"/><stop offset="1" stop-color="#cfc6bb"/></linearGradient></defs>
+      <g clip-path="url(#c)"><path fill="url(#s)" d="M0 0H172V296H0Z"/><path fill="#9f958f" d="M128 0C150 70 134 150 146 296H172V0Z"/><path fill="#fffaf0" d="M22 62C32 22 66 4 100 8C70 16 44 36 36 74C28 140 26 220 32 296H10C0 200 10 110 22 62Z"/><path fill="none" stroke="#8e8580" stroke-width="1.5" d="M120 14l8 26-6 18M34 250l14-16 4-20"/></g>
+    </svg>
+    <div id="name" aria-hidden="true">명산</div>
+    <div id="height" aria-hidden="true"></div>
   </div>
-
-  <script>
-    const mountains = [
-      "관악산","도봉산","북한산","금정산","비슬산","마니산","무등산","계룡산","신불산","가지산",
-      "명지산","화악산","유명산","운악산","축령산","천마산","소요산","용문산","백운산(포천·화천)","감악산","명성산",
-      "대암산","두타산","덕항산","응봉산","점봉산","백덕산","태화산","백운산(정선·평창)","치악산","방태산",
-      "설악산","가리왕산","오봉산","삼악산","가리산","태백산","오대산","공작산","팔봉산","계방산","용화산",
-      "도락산","민주지산","천태산","금수산","월악산",
-      "서대산","대둔산","덕숭산","칠갑산",
-      "선운산","모악산","지리산(본지맥)","적상산","덕유산","변산","강천산","백암산","장안산","내장산","마이산","운장산",
-      "팔영산","백운산(광양)","추월산","조계산","월출산","방장산","천관산","두륜산","깃대봉",
-      "남산(경주 남산)","금오산","황악산","희양산","주흘산","대야산","황장산","청량산","속리산","구병산",
-      "내연산","소백산","성인봉","운문산","주왕산","팔공산",
-      "금산(남해금산)","무학산","재약산","천성산","연화산","화왕산","지리산(사량도)","미륵산(통영)","황석산","황매산","가야산",
-      "한라산"
+  <svg class="ground" viewBox="0 0 1200 196" preserveAspectRatio="none" aria-hidden="true"><path fill="var(--bg)" d="M0 60C180 50 340 4 600 4S1040 50 1200 66V196H0Z"/></svg>
+  <div class="panel"><p id="info">이번 산행은 어디로 갈까요?</p><button id="spin" type="button">룰렛 돌리기</button></div>
+  <p class="sr" id="live" aria-live="polite"></p>
+</section>
+<main>
+  <section><h2>뽑을 범위</h2>
+    <p class="soft">원판의 색은 산 높이입니다. 색을 끄면 그 높이의 산은 빠집니다.</p>
+    <div class="row" id="bands"></div>
+    <div class="row" style="margin-top:10px"><span class="row" id="groups"></span>
+    <label class="sr" for="region">지역</label><select id="region"><option value="">전국</option></select></div>
+  </section>
+  <section><h2>최근 뽑은 산</h2><ul id="hist"></ul><p class="soft" id="none">아직 뽑은 산이 없습니다.</p><button class="text" id="clear" type="button" hidden>기록 지우기</button></section>
+  <section><h2 id="count"></h2>
+    <p class="soft">다녀온 산을 누르면 룰렛에서 빠지고, 다시 누르면 돌아옵니다.</p>
+    <div class="row"><label class="sr" for="q">산 이름 검색</label><input id="q" type="search" placeholder="산 이름 검색" autocomplete="off"><button class="text" id="restore" type="button" hidden></button></div>
+    <ul id="list"></ul>
+  </section>
+  <footer>블랙야크 +21은 산림청 목록에 없는 산만 센 수입니다. 높이는 소수점 아래를 반올림했고, 자료에 따라 몇 m씩 다를 수 있습니다.</footer>
+</main>
+<script>
+{
+    // 산림청·블랙야크 100대 명산 목록의 합집합 (중복 제외 121개)
+    // 각 산은 아래 순서로 처음 등장하는 그룹에 한 번만 넣는다. 형식: "산 이름|지역|높이(m)"
+    const groups = [
+      { id: "forest", label: "산림청", mountains: [
+        "가리산|강원|1050.9","가리왕산|강원|1561.9","가야산|경남·경북|1432.6","가지산|울산·경남·경북|1240.9","감악산(파주)|경기|674.9","강천산|전북·전남|583.7","계룡산|충남·대전|846.5","계방산|강원|1579.1","공작산|강원|887.4","관악산|서울·경기|632.2",
+        "구병산|충북·경북|876.3","금산(남해)|경남|704.9","금수산|충북|1015.8","금오산|경북|976.5","금정산|부산·경남|800.8","깃대봉(홍도)|전남|360.7","남산(경주)|경북|495.1","내연산|경북|711.3","내장산|전북·전남|763.5","대둔산|충남·전북|878.9",
+        "대암산|강원|1312.6","대야산|충북·경북|931","덕숭산(수덕산)|충남|495.2","덕유산|전북·경남|1614.2","덕항산|강원|1072.9","도락산|충북|965.3","도봉산|서울·경기|740.2","두륜산|전남|700","두타산|강원|1357","마니산|인천|472.1",
+        "마이산|전북|687.4","명성산|경기·강원|922","명지산|경기|1252.3","모악산|전북|795.2","무등산|광주·전남|1186.8","무학산|경남|761.4","미륵산(통영)|경남|458.4","민주지산|충북·전북·경북|1241.7","방장산|전북·전남|733.6","방태산|강원|1445.7",
+        "백덕산|강원|1350.1","백암산(장성)|전남·전북|741.2","백운산(광양)|전남|1222.2","백운산(정선)|강원|883.5","백운산(포천)|경기·강원|903","변산|전북|459","북한산|서울·경기|835.6","비슬산|대구·경북|1083.4","삼악산|강원|655.8","서대산|충남|904.1",
+        "선운산|전북|334.7","설악산|강원|1708.1","성인봉(울릉도)|경북|986.5","소백산|충북·경북|1439.7","소요산|경기|587.5","속리산|충북·경북|1058.4","신불산|울산|1159.3","연화산|경남|524","오대산|강원|1565.4","오봉산|강원|777.9",
+        "용문산|경기|1157.1","용화산|강원|877.8","운문산|경남·경북|1195.1","운악산|경기|934.7","운장산|전북|1125.8","월악산|충북|1095.3","월출산|전남|810.7","유명산|경기|864","응봉산|강원·경북|999.7","장안산|전북|1237.4",
+        "재약산|경남·울산|1119.1","적상산|전북|1030.6","점봉산|강원|1426","조계산|전남|887.3","주왕산|경북|722.1","주흘산|경북|1108.4","지리산|전북·전남·경남|1915.4","지리산(사량도)|경남|399.3","천관산|전남|724.3","천마산|경기|810.3",
+        "천성산|경남|920.2","천태산|충북·충남|715.2","청량산|경북|869.7","추월산|전남·전북|731.2","축령산(남양주)|경기|887.1","치악산|강원|1282","칠갑산|충남|559.7","태백산|강원·경북|1566.7","태화산|강원·충북|1027.5","팔공산|대구·경북|1192.3",
+        "팔봉산|강원|328.2","팔영산|전남|606.9","한라산|제주|1947.3","화악산|경기·강원|1468.3","화왕산|경남|757.7","황매산|경남|1113.1","황석산|경남|1192.5","황악산|경북·충북|1111.4","황장산|경북|1078.9","희양산|경북·충북|996.4"
+      ] },
+      { id: "blackyak", label: "블랙야크", mountains: [
+        "가야산(예산·서산)|충남|678","감악산(원주)|강원·충북|945","광덕산|충남|699","구봉산(진안)|전북|1002","노인봉|강원|1338","달마산|전남|489","덕룡산|전남|432.9","동악산|전남|735","바래봉|전북|1165","반야봉|전북·전남|1732",
+        "불갑산|전남|516","수락산|서울·경기|637","연인산|경기|1068","오서산|충남|791","용봉산|충남|381","조령산|충북·경북|1026","청계산|서울·경기|618","청화산|충북·경북|970","축령산(장성)|전남|621","칠보산(괴산)|충북|778","함백산|강원|1573"
+      ] }
     ];
+    // 원판 색 = 높이 구간 (min 이상, 다음 구간 min 미만)
+    const bands = [
+      { id: "h0", min: 0, label: "500m 미만" },
+      { id: "h1", min: 500, label: "500~999m" },
+      { id: "h2", min: 1000, label: "1,000~1,499m" },
+      { id: "h3", min: 1500, label: "1,500m 이상" }
+    ];
+    const all = groups.flatMap((group, g) => group.mountains.map((entry) => {
+      const [full, region, height] = entry.split("|");
+      const [, name, note = ""] = full.match(/^([^(]+)(?:\((.+)\))?$/);
+      const meters = Math.round(height);
+      const band = bands.findLast((b) => meters >= b.min).id;
+      return { full, name, note, region, g, meters, band, height: `${meters.toLocaleString("ko")}m` };
+    }));
+    const $ = (id) => document.getElementById(id);
+    const KEY = "k100mountain";
+    let state = { off: [], offBands: [], region: "", out: [], hist: [], q: "" };
+    try { state = { ...state, ...JSON.parse(localStorage.getItem(KEY)) }; } catch {}
+    state.out = state.out.filter((n) => all.some((m) => m.full === n));
+    state.off = state.off.filter((id) => groups.some((group) => group.id === id));
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
 
-    const display = document.getElementById("display");
-    const currentNameEl = document.getElementById("currentName");
-    const spinButton = document.getElementById("spinButton");
-    const historyList = document.getElementById("historyList");
-    const mountainList = document.getElementById("mountainList");
-    const mountainCount = document.getElementById("mountainCount");
+    let pool = [], angle = 0, spinning = false;
+    const inScope = (m) => !state.offBands.includes(m.band) && !state.off.includes(groups[m.g].id) && (!state.region || m.region.split("·").includes(state.region));
 
-    function renderMountainList() {
-      if (!mountainCount || !mountainList) return;
-      mountainCount.textContent = `총 ${mountains.length}개 산`;
-      mountainList.innerHTML = "";
-      mountains.forEach((name, index) => {
-        const li = document.createElement("li");
-        li.textContent = `${index + 1}. ${name}`;
-        mountainList.appendChild(li);
-      });
-    }
-
-    function addHistory(name) {
-      if (!historyList) return;
-
-      const li = document.createElement("li");
-      li.className = "history-item";
-
-      const label = document.createElement("span");
-      label.textContent = name;
-
-      const badge = document.createElement("span");
-      badge.className = "history-badge";
-      const now = new Date();
-      const hh = String(now.getHours()).padStart(2, "0");
-      const mm = String(now.getMinutes()).padStart(2, "0");
-      badge.textContent = `${hh}:${mm}`;
-
-      li.appendChild(label);
-      li.appendChild(badge);
-
-      historyList.insertBefore(li, historyList.firstChild);
-
-      while (historyList.children.length > 30) {
-        historyList.removeChild(historyList.lastChild);
+    function shuffle(list) {
+      for (let i = list.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [list[i], list[j]] = [list[j], list[i]];
       }
+      return list;
     }
 
-    let isSpinning = false;
-
-    function spinRoulette() {
-      if (isSpinning) return;
-      if (!currentNameEl || !display) return;
-
-      isSpinning = true;
-      if (spinButton) spinButton.disabled = true;
-      display.classList.add("spinning");
-
-      const totalDuration = 2000;
-      const intervalTime = 30;
-      const startTime = Date.now();
-
-      const intervalId = setInterval(() => {
-        const idx = Math.floor(Math.random() * mountains.length);
-        currentNameEl.textContent = mountains[idx];
-
-        const elapsed = Date.now() - startTime;
-        if (elapsed >= totalDuration) {
-          clearInterval(intervalId);
-
-          const finalIndex = Math.floor(Math.random() * mountains.length);
-          const finalName = mountains[finalIndex];
-          currentNameEl.textContent = finalName;
-          addHistory(finalName);
-
-          display.classList.remove("spinning");
-          if (spinButton) spinButton.disabled = false;
-          isSpinning = false;
-        }
-      }, intervalTime);
+    // 원판의 칸 수 = 현재 추첨 대상 수. 12시 방향 핀이 가리키는 산이 결과다.
+    function drawWheel() {
+      const n = pool.length, step = 2 * Math.PI / n;
+      const at = (a) => `${(99 * Math.sin(a)).toFixed(2)} ${(-99 * Math.cos(a)).toFixed(2)}`;
+      $("wheel").innerHTML = n < 2
+        ? `<circle r="99" class="${n ? pool[0].band : "h0"}"/>`
+        : pool.map((m, i) => `<path class="${m.band}${i % 2 ? " odd" : ""}" d="M0 0L${at(i * step)}A99 99 0 0 1 ${at((i + 1) * step)}Z"/>`).join("");
+    }
+    function setAngle(a) { angle = a; $("wheel").style.transform = `rotate(${a}deg)`; }
+    function underPin() {
+      return pool[Math.floor((((-angle % 360) + 360) % 360) / (360 / pool.length)) % pool.length];
+    }
+    function carve({ name, height }) {
+      const el = $("name");
+      $("height").textContent = height;
+      if (el.textContent === name) return;
+      el.textContent = name;
+      el.style.fontSize = `${{ 2: 80, 3: 64, 4: 50 }[name.length] || 40}px`;
     }
 
-    if (spinButton) {
-      spinButton.addEventListener("click", spinRoulette);
+    function render() {
+      const scope = all.filter(inScope);
+      pool = shuffle(scope.filter((m) => !state.out.includes(m.full)));
+      drawWheel();
+      $("spin").disabled = !pool.length;
+      $("count").textContent = `추첨 대상 ${pool.length}개`;
+      const hits = scope.filter((m) => m.full.includes(state.q.trim()));
+      $("list").innerHTML = hits.map((m) => `<li><button type="button" data-n="${m.full}" aria-pressed="${state.out.includes(m.full)}" style="--c:var(--${m.band})"><i></i><span><b>${m.full}</b><small>${m.height} · ${m.region}</small></span></button></li>`).join("")
+        || "<li>조건에 맞는 산이 없습니다.</li>";
+      $("restore").hidden = !state.out.length;
+      $("restore").textContent = `뺀 산 ${state.out.length}개 되돌리기`;
+      renderHistory();
+    }
+    function renderHistory() {
+      $("hist").innerHTML = state.hist.map((name) => `<li>${name}</li>`).join("");
+      $("none").hidden = state.hist.length > 0;
+      $("clear").hidden = !state.hist.length;
+    }
+    function lock(on) {
+      spinning = on;
+      $("spin").disabled = on || !pool.length;
+      document.querySelectorAll("main input, main select, main button").forEach((el) => { el.disabled = on; });
     }
 
-    renderMountainList();
-  </script>
+    function finish(m) {
+      carve(m);
+      const link = document.createElement("a");
+      link.href = `https://map.naver.com/p/search/${encodeURIComponent(`${m.note} ${m.name}`.trim())}`;
+      link.target = "_blank";
+      link.rel = "noopener";
+      link.textContent = "지도에서 보기";
+      $("info").replaceChildren(`${m.full} · ${m.height} · ${m.region}`, link);
+      $("live").textContent = `${m.full}, 높이 ${m.height}, ${m.region}`;
+      state.hist = [m.full, ...state.hist].slice(0, 20);
+      save();
+      renderHistory();
+      lock(false);
+      $("spin").textContent = "다시 돌리기";
+    }
+    function spin() {
+      if (spinning || !pool.length) return;
+      shuffle(pool);
+      drawWheel();
+      const i = Math.floor(Math.random() * pool.length);
+      const from = angle % 360;
+      const goal = -(i + 0.5) * 360 / pool.length;
+      const to = from + 360 * 5 + ((goal - from) % 360 + 360) % 360;
+      lock(true);
+      $("info").textContent = "돌아가는 중…";
+      const time = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 4200;
+      const start = performance.now();
+      const tick = (now) => {
+        const t = time ? Math.min(1, Math.max(0, now - start) / time) : 1;
+        setAngle(from + (to - from) * (1 - (1 - t) ** 4));
+        if (t < 1) { carve(underPin()); requestAnimationFrame(tick); }
+        else finish(pool[i]);
+      };
+      requestAnimationFrame(tick);
+    }
+
+    $("groups").innerHTML = groups.map((group, g) => `<label class="chip" style="--c:var(--ink)"><input type="checkbox" id="g-${group.id}"${state.off.includes(group.id) ? "" : " checked"}>${group.label} ${g ? "+" : ""}${group.mountains.length}</label>`).join("");
+    $("bands").innerHTML = bands.map((b) => `<label class="chip" style="--c:var(--${b.id})"><input type="checkbox" id="${b.id}"${state.offBands.includes(b.id) ? "" : " checked"}>${b.label} (${all.filter((m) => m.band === b.id).length})</label>`).join("");
+    $("region").innerHTML += [...new Set(all.flatMap((m) => m.region.split("·")))].sort((a, b) => a.localeCompare(b, "ko")).map((r) => `<option>${r}</option>`).join("");
+    $("region").value = state.region;
+    $("q").value = state.q;
+    $("name").style.fontSize = "82px";
+
+    const update = () => { save(); render(); };
+    $("groups").addEventListener("change", () => { state.off = groups.filter((g) => !$(`g-${g.id}`).checked).map((g) => g.id); update(); });
+    $("bands").addEventListener("change", () => { state.offBands = bands.filter((b) => !$(b.id).checked).map((b) => b.id); update(); });
+    $("region").addEventListener("change", (e) => { state.region = e.target.value; update(); });
+    $("q").addEventListener("input", (e) => { state.q = e.target.value; update(); });
+    $("list").addEventListener("click", (e) => {
+      const n = e.target.closest("button")?.dataset.n;
+      if (!n) return;
+      state.out = state.out.includes(n) ? state.out.filter((x) => x !== n) : [...state.out, n];
+      update();
+      document.querySelector(`#list [data-n="${n}"]`)?.focus({ preventScroll: true });
+    });
+    $("restore").addEventListener("click", () => { state.out = []; update(); });
+    $("clear").addEventListener("click", () => { state.hist = []; update(); });
+    $("spin").addEventListener("click", spin);
+    render();
+}
+</script>
 </body>
 </html>
