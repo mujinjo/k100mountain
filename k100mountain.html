@@ -60,10 +60,10 @@ dialog{width:min(calc(100vw - 24px),420px);max-width:none;max-height:calc(100dvh
 dialog::backdrop{background:#061a1dd9}
 .paper{position:relative;background:#fbf4e2;border:3px double #8c6b4a;padding:20px 16px 12px;text-align:center;font-family:"Song Myung","Apple SD Gothic Neo",serif}
 .paper h2{font-size:34px;letter-spacing:.12em;margin:0 0 14px}
-.paper p{margin:0 0 12px;font-size:17px;line-height:1.6}
+.paper p{margin:0 0 12px;font-size:clamp(15px,4.6vw,17px);line-height:1.6;letter-spacing:-.02em;text-wrap:balance}
 .paper dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0 0 12px;padding:10px 4px;border-block:1px solid #c9b28f;text-align:left}
 .paper dt{color:#7a5b3d}.paper dd{margin:0}
-.paper ol{list-style:none;counter-reset:c;margin:0 0 12px;padding:0;text-align:left;font-size:15px;line-height:1.5;letter-spacing:-.02em}
+.paper ol{list-style:none;counter-reset:c;margin:0 0 12px;padding:0;text-align:left;font-size:clamp(13.5px,4.15vw,15px);line-height:1.5;letter-spacing:-.02em}
 .paper li{counter-increment:c;display:grid;grid-template-columns:2.9em minmax(0,1fr);margin-bottom:3px}
 .paper li::before{content:"제" counter(c) "조"}
 #cSign{position:relative;display:inline-block;margin:4px 0 24px;padding-right:66px;font-size:21px}
@@ -147,8 +147,8 @@ footer{color:var(--soft);font-size:14px}
     <h2 id="cTitle">패배 확인서</h2>
     <p id="cText"></p>
     <dl><dt>산행지</dt><dd id="cPeak"></dd><dt>해발 고도</dt><dd id="cHeight"></dd><dt>소재지</dt><dd id="cRegion"></dd></dl>
-    <ol><li>정상석과 함께 찍은 사진을 단톡방에 인증한다.</li><li>교통비 및 일체의 비용은 본인이 부담한다.</li><li>케이블카와 곤돌라를 사용하지 않는다.</li></ol>
-    <p>위 사항을 성실히 이행할 것을 서약합니다.</p>
+    <ol><li>정상석 인증 사진을 단톡방에 게시한다.</li><li>교통비 및 일체의 비용은 본인이 부담한다.</li><li>케이블카와 곤돌라를 사용하지 않는다.</li></ol>
+    <p>위 산행을 성실히 이행할 것을 서약합니다.</p>
     <p id="cDate"></p>
     <div id="cSign"><span id="cName"></span><svg viewBox="0 0 80 80" aria-hidden="true"><g fill="none" stroke="#c8202f"><circle cx="40" cy="40" r="36" stroke-width="4"/><circle cx="40" cy="40" r="30" stroke-width="1.5"/></g><text x="40" y="50" text-anchor="middle" font-size="27" fill="#c8202f" font-family="Song Myung,serif">패배</text></svg></div>
     <small>재미로 만든 확인서이며 법적 효력은 없습니다.</small>
@@ -358,7 +358,7 @@ footer{color:var(--soft);font-size:14px}
       // 이름 끝 글자의 받침에 맞춰 은/는을 고른다
       const code = who.charCodeAt(who.length - 1) - 0xac00;
       const josa = code >= 0 && code < 11172 ? (code % 28 ? "은" : "는") : "은(는)";
-      $("cText").textContent = `본인 ${who}${josa} 내기에서 패배하였음을 인정하고, 아래 산행을 이행한다.`;
+      $("cText").textContent = `본인 ${who}${josa} 내기 패배를 인정합니다.`;
       $("cPeak").textContent = m.full;
       $("cHeight").textContent = m.height;
       $("cRegion").textContent = m.region;
