@@ -58,16 +58,18 @@ header p{margin:6px 0 0}
 [hidden]{display:none!important}
 dialog{width:min(calc(100vw - 24px),420px);max-width:none;max-height:calc(100dvh - 16px);margin:auto;padding:0;border:0;background:none;color:#2b211c}
 dialog::backdrop{background:#061a1dd9}
-.paper{position:relative;background:#fbf4e2;border:3px double #8c6b4a;padding:20px 16px 12px;text-align:center;font-family:"Song Myung","Apple SD Gothic Neo",serif}
-.paper h2{font-size:34px;letter-spacing:.12em;margin:0 0 14px}
-.paper p{margin:0 0 12px;font-size:clamp(15px,4.6vw,17px);line-height:1.6;letter-spacing:-.02em;text-wrap:balance}
-.paper dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0 0 12px;padding:10px 4px;border-block:1px solid #c9b28f;text-align:left}
+.paper{position:relative;background:#fbf4e2;border:3px double #8c6b4a;padding:12px 16px 10px;text-align:center;font-family:"Song Myung","Apple SD Gothic Neo",serif}
+.paper h2{font-size:30px;line-height:1.25;letter-spacing:.12em;margin:0 0 6px}
+#cNo{font-size:13px;text-align:left;color:#7a5b3d}
+#cOrg{font-size:19px;line-height:1.3;letter-spacing:.14em;margin-bottom:6px}
+.paper p{margin:0 0 7px;font-size:clamp(14px,4.3vw,16px);line-height:1.5;letter-spacing:-.02em;text-wrap:balance}
+.paper dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1px 12px;margin:0 0 8px;padding:7px 0;border-block:1px solid #c9b28f;text-align:left;font-size:clamp(13.5px,4.15vw,15px);line-height:1.5;letter-spacing:-.02em}
 .paper dt{color:#7a5b3d}.paper dd{margin:0}
-.paper ol{list-style:none;counter-reset:c;margin:0 0 12px;padding:0;text-align:left;font-size:clamp(13.5px,4.15vw,15px);line-height:1.5;letter-spacing:-.02em}
-.paper li{counter-increment:c;display:grid;grid-template-columns:2.9em minmax(0,1fr);margin-bottom:3px}
+.paper ol{list-style:none;counter-reset:c;margin:0 0 8px;padding:0;text-align:left;font-size:clamp(13.5px,4.15vw,15px);line-height:1.5;letter-spacing:-.02em}
+.paper li{counter-increment:c;display:grid;grid-template-columns:2.9em minmax(0,1fr);margin-bottom:1px}
 .paper li::before{content:"제" counter(c) "조"}
-#cSign{position:relative;display:inline-block;margin:4px 0 24px;padding-right:66px;font-size:21px}
-#cSign svg{position:absolute;right:-4px;top:-20px;width:72px;height:72px;transform:rotate(-14deg)}
+#cSign{position:relative;display:inline-block;margin:0 0 9px;padding-right:66px;font-size:21px}
+#cSign svg{position:absolute;right:-4px;top:-17px;width:72px;height:72px;transform:rotate(-14deg)}
 .paper small{display:block;font:13px/1.4 "Gowun Dodum",sans-serif;color:#7a6a58}
 #cClose{display:block;width:100%;min-height:48px;margin-top:8px;border:0;border-radius:10px;background:var(--red);color:#fff}
 #meta a{color:#ffd47a;margin-left:10px;display:inline-block}
@@ -144,14 +146,16 @@ footer{color:var(--soft);font-size:14px}
 </main>
 <dialog id="paper" aria-labelledby="cTitle">
   <div class="paper">
+    <div id="cNo"></div>
     <h2 id="cTitle">패배 확인서</h2>
-    <p id="cText"></p>
-    <dl><dt>산행지</dt><dd id="cPeak"></dd><dt>해발 고도</dt><dd id="cHeight"></dd><dt>소재지</dt><dd id="cRegion"></dd></dl>
-    <ol><li>정상석 인증 사진을 단톡방에 게시한다.</li><li>교통비 및 일체의 비용은 본인이 부담한다.</li><li>케이블카와 곤돌라를 사용하지 않는다.</li></ol>
-    <p>위 산행을 성실히 이행할 것을 서약합니다.</p>
+    <p>귀하의 패배가 정상적으로 접수되었습니다.</p>
+    <dl><dt>성명</dt><dd id="cWho"></dd><dt>산행지</dt><dd id="cPeak"></dd><dt>해발 고도</dt><dd id="cHeight"></dd><dt>패배 사유</dt><dd id="cReason"></dd><dt>비고</dt><dd id="cRemark"></dd></dl>
+    <ol><li>정상석 인증 사진을 단톡방에 게시한다.</li><li>교통비 및 일체의 비용은 패자가 부담한다.</li><li>케이블카와 곤돌라를 사용하지 않는다.</li><li>"운이 없었다"는 주장은 인정하지 않는다.</li><li>정상에서는 승자에게 감사한 마음을 가진다.</li></ol>
+    <p>위 패자는 깊이 반성하고 산행을 이행합니다.</p>
     <p id="cDate"></p>
     <div id="cSign"><span id="cName"></span><svg viewBox="0 0 80 80" aria-hidden="true"><g fill="none" stroke="#c8202f"><circle cx="40" cy="40" r="36" stroke-width="4"/><circle cx="40" cy="40" r="30" stroke-width="1.5"/></g><text x="40" y="50" text-anchor="middle" font-size="27" fill="#c8202f" font-family="Song Myung,serif">패배</text></svg></div>
-    <small>재미로 만든 확인서이며 법적 효력은 없습니다.</small>
+    <div id="cOrg">패배관리위원회</div>
+    <small>※ 본 패배는 환불 및 양도가 불가합니다.<br>재미로 만든 확인서이며 법적 효력은 없습니다.</small>
   </div>
   <button id="cClose" type="button">닫기</button>
 </dialog>
@@ -271,6 +275,14 @@ footer{color:var(--soft);font-size:14px}
     const accessOf = (m) => accessOverride[m.full]
       || (/서울|경기|인천/.test(m.region) ? "near" : /강원|충북|충남/.test(m.region) ? "mid" : "far");
 
+    // 패배 확인서 문구. 휴대폰에서 한 줄에 들어가는 길이로 쓴다.
+    const defeatReasons = ["본인의 실력", "평소 행실", "조사 중이나 본인 과실로 추정", "특이 사항 없음(그냥 짐)", "예견된 결과로 별도 조사 생략"];
+    const remarkFor = (m) => accessOf(m) === "island" ? "결항 시 면제 없이 일정만 연기됨"
+      : m.band === "h3" ? "위원회 전원이 결과에 만족함"
+      : m.band === "h2" ? "이의 신청은 정상에서만 접수함"
+      : m.band === "h0" ? "난이도가 낮아 위원회가 유감을 표함"
+      : accessOf(m) === "near" ? "거리가 가까워 핑계는 반려됨" : "패자의 표정은 별도 보관함";
+
     const all = groups.flatMap((group, g) => group.mountains.map((entry) => {
       const [full, region, height, place] = entry.split("|");
       const [, name, note = ""] = full.match(/^([^(]+)(?:\((.+)\))?$/);
@@ -352,16 +364,18 @@ footer{color:var(--soft);font-size:14px}
       $("cert").hidden = !state.cert;
     }
     function showCert() {
-      const { who, full, date } = state.cert;
+      const { who, full, date, reason } = state.cert;
       const m = all.find((x) => x.full === full);
       if (!m) return;
       // 이름 끝 글자의 받침에 맞춰 은/는을 고른다
       const code = who.charCodeAt(who.length - 1) - 0xac00;
       const josa = code >= 0 && code < 11172 ? (code % 28 ? "은" : "는") : "은(는)";
-      $("cText").textContent = `본인 ${who}${josa} 내기 패배를 인정합니다.`;
-      $("cPeak").textContent = m.full;
-      $("cHeight").textContent = m.height;
-      $("cRegion").textContent = m.place;
+      $("cPeak").textContent = `${m.name} (${m.place})`;
+      $("cHeight").textContent = `${m.height} (전 구간 도보)`;
+      $("cNo").textContent = `문서번호 제${date.slice(0, 4)}-패배-${String(all.indexOf(m) + 1).padStart(3, "0")}호`;
+      $("cWho").textContent = `${who === "패자" ? "미상" : who} (이하 "패자")`;
+      $("cReason").textContent = reason || defeatReasons[0];
+      $("cRemark").textContent = remarkFor(m);
       $("cDate").textContent = date;
       $("cName").textContent = `서약인 ${who}`;
       $("paper").showModal();
@@ -387,7 +401,7 @@ footer{color:var(--soft);font-size:14px}
       const talk = talkFor(m, who, state.tries, all.find((x) => x.full === state.last));
       state.last = m.full;
       const now = new Date();
-      state.cert = { who: who || "패자", full: m.full, date: `${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일` };
+      state.cert = { who: who || "패자", full: m.full, date: `${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일`, reason: pick(defeatReasons) };
       $("info").textContent = title;
       // 소재지와 겹치는 괄호는 빼고, 섬 이름만 남긴다
       const label = accessOf(m) === "island" ? m.full : m.name;
