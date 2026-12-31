@@ -409,39 +409,103 @@ footer{color:var(--soft);font-size:14px}
       lock(false);
       labelSpin();
     }
-    // 효과음은 파일 없이 Web Audio로 만든다. 소리를 못 쓰는 환경이면 조용히 넘어간다.
-    let audio;
+    // 음악과 효과음은 음원 파일 없이 Web Audio로 직접 만든다. 소리를 못 쓰는 환경이면 조용히 넘어간다.
+    let audio, output, noise, music;
     function wakeAudio() {
       if (state.mute) return;
       try {
-        audio ??= new AudioContext();
+        if (!audio) {
+          audio = new AudioContext();
+          output = audio.createDynamicsCompressor();
+          output.threshold.value = -14;
+          const master = audio.createGain();
+          master.gain.value = 0.75;
+          output.connect(master).connect(audio.destination);
+          noise = audio.createBuffer(1, audio.sampleRate, audio.sampleRate);
+          const data = noise.getChannelData(0);
+          for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+        }
         audio.resume().catch(() => {});
       } catch {}
     }
-    function tone(freq, length, { type = "square", volume = 0.08, delay = 0, to = freq } = {}) {
-      if (state.mute || !audio) return;
+    const canPlay = () => !state.mute && audio && output && noise;
+    function envelope(volume, t, length, into) {
+      const gain = audio.createGain();
+      gain.gain.setValueAtTime(volume, t);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + length);
+      gain.connect(into);
+      return gain;
+    }
+    function tone(freq, length, { type = "square", volume = 0.08, delay = 0, to = freq, into = output } = {}) {
+      if (!canPlay()) return;
       const t = audio.currentTime + delay;
       const osc = audio.createOscillator();
-      const gain = audio.createGain();
       osc.type = type;
       osc.frequency.setValueAtTime(freq, t);
       osc.frequency.exponentialRampToValueAtTime(to, t + length);
-      gain.gain.setValueAtTime(volume, t);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t + length);
-      osc.connect(gain).connect(audio.destination);
+      osc.connect(envelope(volume, t, length, into));
       osc.start(t);
       osc.stop(t + length);
     }
+    function hiss(length, { volume = 0.1, delay = 0, filter = "highpass", freq = 5000, into = output } = {}) {
+      if (!canPlay()) return;
+      const t = audio.currentTime + delay;
+      const source = audio.createBufferSource();
+      const shape = audio.createBiquadFilter();
+      source.buffer = noise;
+      source.loop = true;
+      shape.type = filter;
+      shape.frequency.value = freq;
+      source.connect(shape).connect(envelope(volume, t, length, into));
+      source.start(t, Math.random() * 0.5);
+      source.stop(t + length);
+    }
+
+    // 돌아가는 동안의 음악: 150BPM 세 마디(4.8초 = RUN). 마디마다 반음씩 올라가고 드럼롤이 점점 커진다.
+    function startMusic() {
+      stopMusic();
+      if (!canPlay()) return;
+      music = audio.createGain();
+      music.gain.value = 0.9;
+      music.connect(output);
+      const into = music, sixteenth = 0.1;
+      const riff = [0, 0, 12, 0, 7, 0, 10, 0, 0, 0, 12, 0, 15, 12, 10, 7];
+      const note = (half) => 110 * 2 ** (half / 12);
+      for (let i = 0; i < 48; i++) {
+        const delay = i * sixteenth, bar = Math.floor(i / 16), rise = i / 48;
+        tone(note(riff[i % 16] + bar), 0.09, { type: "sawtooth", volume: 0.13, delay, into });
+        if (i % 4 === 0) tone(150, 0.16, { type: "sine", volume: 0.55, to: 45, delay, into });
+        if (i % 4 === 2) hiss(0.04, { volume: 0.1, freq: 7000, delay, into });
+        for (const half of [0, 0.05]) hiss(0.045, { volume: 0.03 + 0.2 * rise ** 1.5, filter: "bandpass", freq: 1900, delay: delay + half, into });
+        if (i % 8 === 0) [12, 15, 19].forEach((half) => tone(note(half + 12 + bar), 0.14, { volume: 0.045, delay, into }));
+      }
+    }
+    function stopMusic() {
+      if (!music) return;
+      const old = music;
+      music = null;
+      old.gain.setTargetAtTime(0, audio.currentTime, 0.012);
+      setTimeout(() => old.disconnect(), 120);
+    }
+
     const buzz = (pattern) => { if (!state.mute) navigator.vibrate?.(pattern); };
     const sounds = {
-      tick: () => tone(1100, 0.03, { volume: 0.05 }),
-      slowTick: () => { tone(760, 0.07, { volume: 0.13 }); buzz(18); },
-      stop: () => { tone(150, 0.5, { type: "sine", volume: 0.5, to: 38 }); buzz(120); },
+      tick: () => tone(1100, 0.03, { volume: 0.03 }),
+      slowTick: () => { tone(760, 0.07, { volume: 0.16 }); buzz(18); },
+      heart: () => [0, 0.13].forEach((delay, i) => tone(i ? 62 : 74, 0.15, { type: "sine", volume: 0.6, to: 40, delay })),
+      // 빠밤! 짧은 화음 뒤에 긴 화음과 심벌, 낮은 북
+      stop: () => {
+        [262, 330, 392].forEach((f) => tone(f, 0.12, { type: "sawtooth", volume: 0.13 }));
+        [349, 440, 523, 698].forEach((f) => tone(f, 0.75, { type: "sawtooth", volume: 0.13, delay: 0.16 }));
+        tone(160, 0.6, { type: "sine", volume: 0.7, to: 38, delay: 0.16 });
+        hiss(0.9, { volume: 0.22, freq: 4000, delay: 0.16 });
+        buzz([60, 80, 200]);
+      },
       high: () => {
-        [523, 523, 523, 784, 698, 784, 1047].forEach((f, i) => tone(f, i === 6 ? 0.8 : 0.16, { type: "sawtooth", volume: 0.1, delay: 0.25 + i * 0.13 }));
+        [523, 523, 523, 784, 698, 784, 1047].forEach((f, i) => tone(f, i === 6 ? 0.8 : 0.16, { type: "sawtooth", volume: 0.13, delay: 0.95 + i * 0.13 }));
         buzz([120, 60, 120, 60, 400]);
       },
-      low: () => [392, 370, 349, 330].forEach((f, i) => tone(f, i === 3 ? 0.9 : 0.28, { type: "triangle", volume: 0.2, delay: 0.25 + i * 0.3, to: i === 3 ? 247 : f }))
+      low: () => [392, 370, 349, 330].forEach((f, i) => tone(f, i === 3 ? 0.9 : 0.28, { type: "triangle", volume: 0.3, delay: 0.95 + i * 0.3, to: i === 3 ? 247 : f }))
     };
 
     let bandTimer;
@@ -500,7 +564,8 @@ footer{color:var(--soft);font-size:14px}
       $("meta").textContent = $("talk").textContent = "";
       const quick = matchMedia("(prefers-reduced-motion: reduce)").matches;
       const start = performance.now();
-      let seen = null, lastTick = 0;
+      let seen = null, lastTick = 0, slowed = false;
+      if (!quick) startMusic();
       const tick = (now) => {
         const ms = quick ? Infinity : Math.max(0, now - start);
         if (ms >= total + REVEAL) {
@@ -514,10 +579,17 @@ footer{color:var(--soft);font-size:14px}
         if (m !== seen) {
           seen = m;
           carve(m);
-          if (ms >= RUN) sounds.slowTick();
+          if (ms >= RUN) { sounds.slowTick(); sounds.heart(); }
           else if (now - lastTick > 45) { sounds.tick(); lastTick = now; }
         }
-        if (ms >= RUN) $("info").textContent = "과연…";
+        if (ms >= RUN) {
+          if (!slowed) {
+            slowed = true;
+            stopMusic();
+            sounds.heart();
+            $("info").textContent = "과연…";
+          }
+        }
         requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);
@@ -558,7 +630,7 @@ footer{color:var(--soft);font-size:14px}
       state.mute = !state.mute;
       save();
       fillInputs();
-      if (state.mute) audio?.suspend(); else wakeAudio();
+      if (state.mute) { stopMusic(); audio?.suspend(); } else wakeAudio();
     });
     // 실수로 지우지 않도록 두 번 눌러야 초기화된다
     let sureTimer;
