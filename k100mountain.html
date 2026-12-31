@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>대한민국 100대 명산 룰렛</title>
-<meta name="claude:search" content="산림청과 블랙야크의 100대 명산을 합친 121개 산 중 하나를 뽑는 룰렛. 해 모양 원판을 돌리면 능선 위 정상석에 산 이름과 높이가 새겨진다. 원판 색은 산 높이 구간이며, 높이와 목록, 지역을 고르고 다녀온 산을 뺄 수 있다. 내기에서 진 사람 이름을 적으면 결과에 이름과 뉴스 속보 말투의 한마디가 붙고, 캡처용 패배 확인서를 볼 수 있다. 효과음과 당첨 연출이 있다. 등산지 추천, 랜덤 산 뽑기, mountain picker wheel.">
+<meta name="claude:search" content="산림청과 블랙야크의 100대 명산을 합친 121개 산 중 하나를 뽑는 룰렛(새 내기의 첫 판은 설악산 고정). 해 모양 원판을 돌리면 능선 위 정상석에 산 이름과 높이가 새겨진다. 원판 색은 산 높이 구간이며, 높이와 목록, 지역을 고르고 다녀온 산을 뺄 수 있다. 내기에서 진 사람 이름을 적으면 결과에 이름과 뉴스 속보 말투의 한마디가 붙고, 캡처용 패배 확인서를 볼 수 있다. 효과음과 당첨 연출이 있다. 등산지 추천, 산 뽑기, mountain picker wheel.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Song+Myung&display=swap">
 <style>
 :root{color-scheme:light dark;
@@ -542,6 +542,7 @@ footer{color:var(--soft);font-size:14px}
     }
 
     // 빠르게 돌다가 마지막 몇 칸은 점점 느리게 한 칸씩 넘어간다. 당첨 산은 돌기 전에 이미 정해져 있다.
+    const FIRST_PEAK = "설악산";
     const RUN = 4800, MOVE = 110, HOLDS = [200, 330, 500], REVEAL = 300;
     function spin() {
       if (spinning || !pool.length) return;
@@ -549,7 +550,9 @@ footer{color:var(--soft);font-size:14px}
       drawWheel();
       clearShow();
       wakeAudio();
-      const i = Math.floor(Math.random() * pool.length);
+      // 새 내기의 첫 판은 FIRST_PEAK로 정해져 있다. 범위에서 빠져 있으면 평소처럼 무작위로 뽑는다.
+      const fixed = state.tries ? -1 : pool.findIndex((m) => m.full === FIRST_PEAK);
+      const i = fixed >= 0 ? fixed : Math.floor(Math.random() * pool.length);
       const step = 360 / pool.length;
       const holds = HOLDS.slice(Math.max(0, HOLDS.length - (pool.length - 1)));
       const from = angle % 360;
